@@ -498,7 +498,7 @@ internal sealed partial class LibraryModel : ObservableObject
     {
         Scope = IsSearching && SearchEverywhere ? QueryScope.Library
             : State.AlbumId is { } album ? QueryScope.Album(album)
-            : State.FolderId is { } folder ? QueryScope.InFolder(folder, State.IncludeSubfolders)
+            : State.FolderId is { } folder ? QueryScope.InFolder(folder, QueriesSubfolders)
             : QueryScope.Library,
         Kinds = State.KindSet,
         Sort = State.Sort,

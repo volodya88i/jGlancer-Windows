@@ -382,5 +382,6 @@
   "Couldn't read “{0}” and {1} more in “{2}”": "Не удалось прочитать «{0}» и ещё {1} в «{2}»",
   "…and {0} more": "…и ещё {0}",
   "jGlancer has no access to them, or their names cannot be used. Explorer can ask for access or rename them; jGlancer reads them again when it starts.": "У jGlancer нет к ним доступа, или их имена нельзя использовать. В Проводнике можно запросить доступ или переименовать их; jGlancer прочитает их снова при следующем запуске.",
-  "This folder is already in the library, inside “{0}”.": "Эта папка уже в библиотеке, внутри «{0}»."
+  "This folder is already in the library, inside “{0}”.": "Эта папка уже в библиотеке, внутри «{0}».",
+  "as Columns": "Колонками"
 }

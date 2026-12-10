@@ -27,6 +27,7 @@ internal sealed partial class TitleBar : UserControl
         ShowNamesItem.Click += (_, _) => Model?.SetShowNames(!Model.State.ShowNames);
         AsGridItem.Click += (_, _) => Model?.SetViewMode(Core.Model.LibraryViewMode.Grid);
         AsListItem.Click += (_, _) => Model?.SetViewMode(Core.Model.LibraryViewMode.List);
+        AsColumnsItem.Click += (_, _) => Model?.SetViewMode(Core.Model.LibraryViewMode.Columns);
         StatusBarItem.Click += (_, _) => Settings.SettingsStore.Current.Update(s => s with { ShowStatusBar = !s.ShowStatusBar });
         SubfoldersItem.Click += (_, _) => Model?.SetIncludeSubfolders(!Model.State.IncludeSubfolders);
         ShowPreviewItem.Click += (_, _) => Primary?.SetPreviewVisible(!Primary.State.PreviewVisible);
@@ -86,6 +87,7 @@ internal sealed partial class TitleBar : UserControl
             (SplitOffItem, Core.Actions.ShortcutCommand.SplitView), (SplitSideItem, Core.Actions.ShortcutCommand.SplitSideBySide),
             (SplitStackedItem, Core.Actions.ShortcutCommand.SplitStacked),
             (AsGridItem, Core.Actions.ShortcutCommand.AsGrid), (AsListItem, Core.Actions.ShortcutCommand.AsList),
+            (AsColumnsItem, Core.Actions.ShortcutCommand.AsColumns),
         ];
         foreach (var (item, command) in items)
         {
@@ -223,10 +225,12 @@ internal sealed partial class TitleBar : UserControl
     {
         ShowNamesItem.IsChecked = _model?.State.ShowNames == true;
         AsListItem.IsChecked = _model?.ShowsList == true;
-        AsGridItem.IsChecked = _model is not null && !_model.ShowsList;
-        AsGridItem.IsEnabled = AsListItem.IsEnabled = _model is not null;
+        AsColumnsItem.IsChecked = _model?.ShowsColumns == true;
+        AsGridItem.IsChecked = _model is not null && !_model.ShowsRows;
+        AsGridItem.IsEnabled = AsListItem.IsEnabled = AsColumnsItem.IsEnabled = _model is not null;
         StatusBarItem.IsChecked = Settings.SettingsStore.Current.Settings.ShowStatusBar;
-        SubfoldersItem.IsChecked = _model?.State.IncludeSubfolders == true;
+        // The column view always leads into the subfolders (W-135).
+        SubfoldersItem.IsChecked = _model?.State.IncludeSubfolders == true || _model?.ShowsColumns == true;
         ShowPreviewItem.IsChecked = Primary?.State.PreviewVisible == true;
         ShowSizeMapItem.IsChecked = Primary?.State.SizeMapVisible == true;
         // The size map and the split view exclude each other for now (D-127).
@@ -234,6 +238,7 @@ internal sealed partial class TitleBar : UserControl
         ShowSizeMapItem.IsEnabled = _model is not null && split == Core.Model.SplitMode.Off;
         SplitItem.IsEnabled = Primary?.State.SizeMapVisible != true;
         ShowNamesItem.IsEnabled = SubfoldersItem.IsEnabled = ShowPreviewItem.IsEnabled = QuickPreviewItem.IsEnabled = _model is not null;
+        SubfoldersItem.IsEnabled &= _model?.ShowsColumns != true;
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)

@@ -37,11 +37,18 @@ internal sealed partial class MainWindow
             Library.LibraryGrid.HoldHoverWhileOpen(await ShowContextMenuAsync(Library.LibraryGrid));
         Library.LibraryList.ContextMenuRequested += async (_, _) => await ShowContextMenuAsync(Library.LibraryList);
         Library.LibraryList.FolderMenuRequested += (_, folderId) => ShowFolderMenu(Library.LibraryList, folderId);
+        Library.LibraryColumns.ContextMenuRequested += async (_, _) => await ShowContextMenuAsync(Library.LibraryColumns);
+        Library.LibraryColumns.FolderMenuRequested += (_, folderId) => ShowFolderMenu(Library.LibraryColumns, folderId);
         AddHandler(PointerReleasedEvent, OnViewerPointerReleased, RoutingStrategies.Bubble, handledEventsToo: true);
         AddHandler(KeyDownEvent, OnShortcutKey, RoutingStrategies.Bubble);
         TitleBar.AttachActions(_actions!, CurrentTarget, () =>
         {
-            if (ActiveModel is { } active)
+            if (ActiveModel is { ShowsColumns: true })
+            {
+                // The column view selects within its active column (W-135).
+                Library.LibraryColumns.SelectAll();
+            }
+            else if (ActiveModel is { } active)
             {
                 active.Selection.SelectAll(active.Order);
             }
@@ -125,7 +132,7 @@ internal sealed partial class MainWindow
         return menu;
     }
 
-    /// <summary>A folder row of the list (MAC-041): Open shows that folder, Show in Explorer opens it there.</summary>
+    /// <summary>A folder row of the list (MAC-041) or the columns (W-135): Open shows that folder, Show in Explorer opens it there.</summary>
     private void ShowFolderMenu(Control anchor, long folderId)
     {
         if (ActiveModel is not { } model || model.Folder(folderId) is not { } folder

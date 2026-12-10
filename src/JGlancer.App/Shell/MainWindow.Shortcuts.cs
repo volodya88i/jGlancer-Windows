@@ -45,7 +45,8 @@ internal sealed partial class MainWindow
         var viewerOpen = IsViewerOpen;
         // Plain keys belong to the grid while it has the focus, and to the viewers.
         var plainReachesFiles = viewerOpen || focused?.FindAncestorOfType<LibraryGrid>(includeSelf: true) is not null
-            || focused?.FindAncestorOfType<Library.List.LibraryList>(includeSelf: true) is not null;
+            || focused?.FindAncestorOfType<Library.List.LibraryList>(includeSelf: true) is not null
+            || focused?.FindAncestorOfType<Library.Columns.LibraryColumns>(includeSelf: true) is not null;
         foreach (var command in Enum.GetValues<ShortcutCommand>())
         {
             if (map.Shortcut(command) is not { } shortcut || !Matches(shortcut, e))
@@ -177,6 +178,9 @@ internal sealed partial class MainWindow
                 break;
             case ShortcutCommand.AsList:
                 model.SetViewMode(Core.Model.LibraryViewMode.List);
+                break;
+            case ShortcutCommand.AsColumns:
+                model.SetViewMode(Core.Model.LibraryViewMode.Columns);
                 break;
             case ShortcutCommand.SplitView when !IsSizeMapShown:
                 ToggleSplit();

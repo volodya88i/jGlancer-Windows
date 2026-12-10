@@ -70,8 +70,11 @@ public sealed record LibraryViewState
     public double SidebarWidth { get; set; } = 220;
     public double PreviewWidth { get; set; } = 360;
 
-    /// <summary>Thumbnails in a grid or files in a list (macOS D-125, MAC-041).</summary>
+    /// <summary>Thumbnails in a grid, files in a list (macOS D-125, MAC-041) or in columns (W-135).</summary>
     public LibraryViewMode ViewMode { get; set; } = LibraryViewMode.Grid;
+
+    /// <summary>The width of a new column in the column view: the last width a column was dragged to (W-135).</summary>
+    public double ColumnWidth { get; set; } = ColumnLayout.DefaultWidth;
 
     /// <summary>The list's row height, set by the size ruler while the list shows.</summary>
     public double ListRowHeight { get; set; } = ListLayout.DefaultRowHeight;
@@ -123,6 +126,9 @@ public enum LibraryViewMode
 {
     Grid,
     List,
+
+    /// <summary>Finder's column view: a column per folder, side by side (W-135).</summary>
+    Columns,
 }
 
 /// <summary>A column of the list view after Name.</summary>

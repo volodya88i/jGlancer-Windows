@@ -63,13 +63,16 @@
             <d:JGIcon Name="SortArrow" Foreground="{DynamicResource JG.text.secondary}" />
           </StackPanel>
         </Button>
-        <!-- Grid or list (MAC-041): joined icon toggles, the chosen one inverted. -->
+        <!-- Grid, list (MAC-041) or columns (W-135): joined icon toggles, the chosen one inverted. -->
         <StackPanel Name="ViewModes" Orientation="Horizontal" Spacing="{x:Static d:JGSpacing.Xxs}" VerticalAlignment="Center">
           <ToggleButton Name="GridModeButton" Theme="{StaticResource JG.iconToggle}" ToolTip.Tip="{l:T 'as Grid'}" AutomationProperties.Name="{l:T 'as Grid'}">
             <d:JGIcon Data="{x:Static d:JGGlyphs.ViewGrid}" />
           </ToggleButton>
           <ToggleButton Name="ListModeButton" Theme="{StaticResource JG.iconToggle}" ToolTip.Tip="{l:T 'as List'}" AutomationProperties.Name="{l:T 'as List'}">
             <d:JGIcon Data="{x:Static d:JGGlyphs.ViewList}" />
+          </ToggleButton>
+          <ToggleButton Name="ColumnsModeButton" Theme="{StaticResource JG.iconToggle}" ToolTip.Tip="{l:T 'as Columns'}" AutomationProperties.Name="{l:T 'as Columns'}">
+            <d:JGIcon Data="{x:Static d:JGGlyphs.ViewColumns}" />
           </ToggleButton>
         </StackPanel>
         <d:JGSlider Name="SizeSlider"

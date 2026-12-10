@@ -41,6 +41,9 @@ internal sealed record DeveloperOptions
 
     /// <summary>`--list-view`: the library shows its files as a list (MAC-041).</summary>
     public bool ListView { get; init; }
+
+    /// <summary>`--columns-view`: the library shows its files in columns (W-135).</summary>
+    public bool ColumnsView { get; init; }
     public bool SelectFirst { get; init; }
 
     public bool Onboarding { get; init; }
@@ -188,6 +191,7 @@ internal sealed record DeveloperOptions
             OpenMenu = (int?)Number("--open-menu"),
             TileSide = Number("--tile-side"),
             ListView = args.Contains("--list-view", StringComparer.OrdinalIgnoreCase),
+            ColumnsView = args.Contains("--columns-view", StringComparer.OrdinalIgnoreCase),
             SelectFirst = args.Contains("--select-first", StringComparer.OrdinalIgnoreCase),
             Onboarding = args.Contains("--onboarding", StringComparer.OrdinalIgnoreCase),
             FlagCheck = Value("--flag-check"),

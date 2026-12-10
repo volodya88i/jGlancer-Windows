@@ -153,6 +153,10 @@ internal static class DeveloperHooks
         {
             model.SetViewMode(Core.Model.LibraryViewMode.List);
         }
+        if (options.ColumnsView)
+        {
+            model.SetViewMode(Core.Model.LibraryViewMode.Columns);
+        }
         if (options.TileSide is { } side)
         {
             model.SetTileSide(side);

@@ -86,9 +86,11 @@ internal sealed partial class LibraryView : UserControl
         set
         {
             Sidebar.DropFiles = value;
-            // The list's folder rows take files too.
+            // The list's and the columns' folder rows take files too.
             PrimaryPane.List.DropFiles = value;
+            PrimaryPane.Columns.DropFiles = value;
             _secondPane?.List.DropFiles = value;
+            _secondPane?.Columns.DropFiles = value;
         }
     }
 
@@ -140,6 +142,9 @@ internal sealed partial class LibraryView : UserControl
     /// <summary>The active pane's list (View ▸ as List).</summary>
     public List.LibraryList LibraryList => _activePane.List;
 
+    /// <summary>The active pane's columns (View ▸ as Columns, W-135).</summary>
+    public Columns.LibraryColumns LibraryColumns => _activePane.Columns;
+
     /// <summary>The active pane's grid or list, whichever shows the files.</summary>
     public Avalonia.Controls.Control FilesView => _activePane.FilesView;
 
@@ -178,6 +183,7 @@ internal sealed partial class LibraryView : UserControl
         pane.Activated += (_, _) => Activate(pane);
         pane.RenameFile = _renameFile;
         pane.List.DropFiles = Sidebar.DropFiles;
+        pane.Columns.DropFiles = Sidebar.DropFiles;
         pane.ShowMessage = _showMessage;
     }
 

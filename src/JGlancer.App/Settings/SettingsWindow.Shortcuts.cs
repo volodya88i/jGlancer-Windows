@@ -180,6 +180,7 @@ internal sealed partial class SettingsWindow
         ShortcutCommand.ShowNames => L.T("Show Names"),
         ShortcutCommand.AsGrid => L.T("as Grid"),
         ShortcutCommand.AsList => L.T("as List"),
+        ShortcutCommand.AsColumns => L.T("as Columns"),
         ShortcutCommand.SplitView => L.T("Split View"),
         ShortcutCommand.SplitSideBySide => L.T("Side by Side"),
         ShortcutCommand.SplitStacked => L.T("Stacked"),

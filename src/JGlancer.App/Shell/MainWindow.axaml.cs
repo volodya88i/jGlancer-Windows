@@ -378,8 +378,10 @@ internal sealed partial class MainWindow : Window, Actions.IActionHost
     {
         var query = new AssetQuery
         {
-            // From an album: its files of that kind in its order; else the folder shown, as the pane shows it.
+            // From an album: its files of that kind in its order; from the column view, its own column's (W-135); else
+            // the folder shown, as the pane shows it.
             Scope = model.State.AlbumId is { } album ? QueryScope.Album(album)
+                : model.ShowsColumns ? QueryScope.InFolder(asset.FolderId, includeSubfolders: false)
                 : QueryScope.InFolder(model.State.FolderId ?? asset.FolderId, model.State.IncludeSubfolders),
             Kinds = new HashSet<MediaKind> { asset.Kind },
             Sort = model.State.Sort,

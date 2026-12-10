@@ -28,6 +28,7 @@ PanelRight | Interface | Panel right of the files | right_panel_open | open-pane
 PanelLeft | Interface | The sidebar | left_panel_open | open-panel--left | material
 ViewGrid | Interface | Grid view | grid_view | grid | material
 ViewList | Interface | List view | view_list | list | material
+ViewColumns | Interface | Column view | view_column | column | material
 Export | Interface | Drag out to export | file_export | export | material
 Cloud | Interface | Kept in the cloud | cloud | cloud | material
 CloudDownload | Interface | Open to download | cloud_download | cloud--download | material

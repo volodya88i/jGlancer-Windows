@@ -5,6 +5,7 @@
              xmlns:lib="using:JGlancer.App.Library"
              xmlns:grid="using:JGlancer.App.Library.Grid"
              xmlns:list="using:JGlancer.App.Library.List"
+             xmlns:columns="using:JGlancer.App.Library.Columns"
              x:Class="JGlancer.App.Library.BrowserPane"
              x:DataType="lib:LibraryModel">
   <!-- One pane of the library (DESIGN.md §8): the grid with its empty states, the top bar and the status bubble lying
@@ -70,6 +71,13 @@
                       VerticalScrollBarVisibility="Auto"
                       IsVisible="False">
           <list:LibraryList Name="FileList" AutomationProperties.Name="{l:T 'Library'}" />
+        </ScrollViewer>
+        <!-- The same files in columns, a column per folder (View ▸ as Columns, W-135); they scroll sideways. -->
+        <ScrollViewer Name="ColumnScroller"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Disabled"
+                      IsVisible="False">
+          <columns:LibraryColumns Name="FileColumns" AutomationProperties.Name="{l:T 'Library'}" />
         </ScrollViewer>
 
         <!-- The name being edited in place (F2), over its tile's caption. -->

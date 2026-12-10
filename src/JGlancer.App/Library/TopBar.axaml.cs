@@ -68,8 +68,8 @@ internal sealed partial class TopBar : UserControl
             {
                 return;
             }
-            // While the list shows, the ruler sets its row height (MAC-041).
-            if (_model.ShowsList)
+            // While the list or the columns show, the ruler sets their row height (MAC-041, W-135).
+            if (_model.ShowsRows)
             {
                 if (_model.State.ListRowHeight != SizeSlider.Value)
                 {
@@ -83,6 +83,7 @@ internal sealed partial class TopBar : UserControl
         };
         GridModeButton.Click += (_, _) => ChooseViewMode(LibraryViewMode.Grid);
         ListModeButton.Click += (_, _) => ChooseViewMode(LibraryViewMode.List);
+        ColumnsModeButton.Click += (_, _) => ChooseViewMode(LibraryViewMode.Columns);
     }
 
     /// <summary>
@@ -92,9 +93,14 @@ internal sealed partial class TopBar : UserControl
     private void ChooseViewMode(LibraryViewMode mode)
     {
         _model?.SetViewMode(mode);
-        var list = (_model?.State.ViewMode ?? mode) == LibraryViewMode.List;
-        GridModeButton.IsChecked = !list;
-        ListModeButton.IsChecked = list;
+        CheckViewMode(_model?.State.ViewMode ?? mode);
+    }
+
+    private void CheckViewMode(LibraryViewMode mode)
+    {
+        GridModeButton.IsChecked = mode == LibraryViewMode.Grid;
+        ListModeButton.IsChecked = mode == LibraryViewMode.List;
+        ColumnsModeButton.IsChecked = mode == LibraryViewMode.Columns;
     }
 
     public LibraryModel? Model
@@ -252,9 +258,8 @@ internal sealed partial class TopBar : UserControl
         AudioChip.IsChecked = AudioIcon.IsChecked = state.KindSet.Contains(MediaKind.Audio);
         SortName.Text = SortTitle(state.Sort);
         SortArrow.Data = state.Ascending ? JGGlyphs.ArrowUp : JGGlyphs.ArrowDown;
-        var list = state.ViewMode == LibraryViewMode.List;
-        GridModeButton.IsChecked = !list;
-        ListModeButton.IsChecked = list;
+        var list = _model.ShowsRows;
+        CheckViewMode(state.ViewMode);
         (SizeSlider.Minimum, SizeSlider.Maximum, SizeSlider.SmallChange) = list
             ? (ListLayout.MinRowHeight, ListLayout.MaxRowHeight, 2.0)
             : (JGMetrics.TileSideMin, JGMetrics.TileSideMax, JGMetrics.TileSideStep);
@@ -302,9 +307,9 @@ internal sealed partial class TopBar : UserControl
 
     /// <summary>
     /// In a narrow pane the controls give way in the Mac's order (MAC-047): the size slider, then the sort menu, then the
-    /// kind chips' words (icons instead), and last the grid / list toggle (View ▸ as Grid / as List and their keys still
-    /// switch), so the narrowest bar fits the pane's minimum width. Icons also when Settings → Appearance → Kind Filters
-    /// says so.
+    /// kind chips' words (icons instead), and last the view toggles (View ▸ as Grid / as List / as Columns and their keys
+    /// still switch), so the narrowest bar fits the pane's minimum width. Icons also when Settings → Appearance → Kind
+    /// Filters says so.
     /// </summary>
     private void Fit()
     {
@@ -359,7 +364,14 @@ internal sealed partial class TopBar : UserControl
         menu.Items.Add(Radio(L.T("Ascending"), "direction", state.Ascending, () => _model.SetAscending(true)));
         menu.Items.Add(Radio(L.T("Descending"), "direction", !state.Ascending, () => _model.SetAscending(false)));
         menu.Items.Add(new Separator());
-        var subfolders = new MenuItem { Header = L.T("Include Subfolders"), ToggleType = MenuItemToggleType.CheckBox, IsChecked = state.IncludeSubfolders };
+        // The column view always leads into the subfolders (W-135).
+        var subfolders = new MenuItem
+        {
+            Header = L.T("Include Subfolders"),
+            ToggleType = MenuItemToggleType.CheckBox,
+            IsChecked = state.IncludeSubfolders || _model.ShowsColumns,
+            IsEnabled = !_model.ShowsColumns,
+        };
         subfolders.Click += (_, _) => _model.SetIncludeSubfolders(!state.IncludeSubfolders);
         menu.Items.Add(subfolders);
         menu.ShowAt(SortButton);

@@ -3,6 +3,12 @@
 All notable changes to jGlancer for Windows. Versions are `major.minor.patch`: the minor number grows with new
 features or something removed, the patch number with fixes; the version changes with each published release.
 
+## 0.6.7 — 2026-12-11
+
+- New: the library can show its files in columns, as Finder's column view (View ▸ as Columns, Ctrl+Shift+3, or the new
+  button beside the grid and list buttons): each folder chosen opens in the next column, the chosen file shows in the
+  preview pane; arrow keys move up and down a column and between columns, and a column's edge can be dragged wider.
+
 ## 0.6.6 — 2026-12-10
 
 - New: Export Audio… in a video's menu saves its sound as M4A, WAV or FLAC; a video with several audio tracks lets you

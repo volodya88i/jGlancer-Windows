@@ -25,6 +25,7 @@ internal sealed partial class BrowserPane : UserControl
         DropZone.AddHandler(DragDrop.DropEvent, OnDrop);
         TileGrid.DragRequested += OnGridDragRequested;
         FileList.DragRequested += OnGridDragRequested;
+        FileColumns.DragRequested += OnGridDragRequested;
         AttachAlbumReorder();
         GridScroller.TemplateApplied += (_, e) =>
         {
@@ -77,36 +78,59 @@ internal sealed partial class BrowserPane : UserControl
     /// <summary>The list (View ▸ as List).</summary>
     public List.LibraryList List => FileList;
 
-    /// <summary>The view showing the files now: the grid or the list.</summary>
-    public Control FilesView => Model?.ShowsList == true ? FileList : TileGrid;
+    /// <summary>The columns (View ▸ as Columns, W-135).</summary>
+    public Columns.LibraryColumns Columns => FileColumns;
 
-    /// <summary>Moves the selection as an arrow key does, in the grid or the list (Quick Preview's arrows).</summary>
+    /// <summary>The view showing the files now: the grid, the list or the columns.</summary>
+    public Control FilesView => Model?.State.ViewMode switch
+    {
+        Core.Model.LibraryViewMode.List => FileList,
+        Core.Model.LibraryViewMode.Columns => FileColumns,
+        _ => TileGrid,
+    };
+
+    /// <summary>The scroller of the view showing the files now.</summary>
+    private ScrollViewer FilesScroller => Model?.State.ViewMode switch
+    {
+        Core.Model.LibraryViewMode.List => ListScroller,
+        Core.Model.LibraryViewMode.Columns => ColumnScroller,
+        _ => GridScroller,
+    };
+
+    /// <summary>Moves the selection as an arrow key does, in the grid, the list or the columns (Quick Preview's arrows).</summary>
     public void MoveSelection(Core.Model.GridMove move)
     {
-        if (Model?.ShowsList == true)
+        switch (Model?.State.ViewMode)
         {
-            FileList.MoveSelection(move);
-        }
-        else
-        {
-            TileGrid.MoveSelection(move);
+            case Core.Model.LibraryViewMode.List:
+                FileList.MoveSelection(move);
+                break;
+            case Core.Model.LibraryViewMode.Columns:
+                FileColumns.MoveSelection(move);
+                break;
+            default:
+                TileGrid.MoveSelection(move);
+                break;
         }
     }
 
-    /// <summary>Grid or list as the state says; the keyboard follows to the one shown, which fades in.</summary>
+    /// <summary>Grid, list or columns as the state says; the keyboard follows to the one shown, which fades in.</summary>
     private void UpdateViewMode()
     {
-        var list = Model?.ShowsList == true;
         var roots = Model?.HasRoots == true;
-        var changed = ListScroller.IsVisible != (roots && list) || GridScroller.IsVisible != (roots && !list);
-        var wasShown = GridScroller.IsVisible || ListScroller.IsVisible;
-        GridScroller.IsVisible = roots && !list;
-        ListScroller.IsVisible = roots && list;
-        if (changed && wasShown && roots)
+        var shown = roots ? FilesScroller : null;
+        ScrollViewer[] scrollers = [GridScroller, ListScroller, ColumnScroller];
+        var changed = scrollers.Any(scroller => scroller.IsVisible != ReferenceEquals(scroller, shown));
+        var wasShown = scrollers.Any(scroller => scroller.IsVisible);
+        foreach (var scroller in scrollers)
         {
-            Support.Animate.Appear(list ? ListScroller : GridScroller);
+            scroller.IsVisible = ReferenceEquals(scroller, shown);
         }
-        if (changed && (TileGrid.IsFocused || FileList.IsFocused))
+        if (changed && wasShown && shown is not null)
+        {
+            Support.Animate.Appear(shown);
+        }
+        if (changed && (TileGrid.IsFocused || FileList.IsFocused || FileColumns.IsFocused))
         {
             Avalonia.Threading.Dispatcher.UIThread.Post(() => FilesView.Focus(), Avalonia.Threading.DispatcherPriority.Input);
         }
@@ -128,7 +152,7 @@ internal sealed partial class BrowserPane : UserControl
         _place = place;
         if (!first && model.HasRoots)
         {
-            Support.Animate.Appear(model.ShowsList ? ListScroller : GridScroller, dy: Design.JGSpacing.Xs);
+            Support.Animate.Appear(FilesScroller, dy: Design.JGSpacing.Xs);
         }
     }
 
@@ -152,6 +176,7 @@ internal sealed partial class BrowserPane : UserControl
         Header.Model = Model;
         TileGrid.Model = Model;
         FileList.Model = Model;
+        FileColumns.Model = Model;
         UpdateViewMode();
         Header.ReturnFocusRequested -= OnHeaderReturnsFocus;
         Header.ReturnFocusRequested += OnHeaderReturnsFocus;
@@ -169,6 +194,10 @@ internal sealed partial class BrowserPane : UserControl
             if (model.ShowsList)
             {
                 FileList.ScrollToAsset(assetId);
+            }
+            else if (model.ShowsColumns)
+            {
+                FileColumns.ScrollToAsset(assetId);
             }
             else
             {
@@ -243,6 +272,7 @@ internal sealed partial class BrowserPane : UserControl
         TileGrid.Insets = (Model is { HasRoots: true } ? Design.JGMetrics.BarHeight : 0,
             StatusLine.IsVisible ? Design.JGMetrics.StatusBubbleClearance : 0);
         FileList.Insets = TileGrid.Insets;
+        FileColumns.Insets = TileGrid.Insets;
         if (_scrollBar is { } bar)
         {
             bar.Margin = new Avalonia.Thickness(0, TileGrid.Insets.Top, 0, 0);

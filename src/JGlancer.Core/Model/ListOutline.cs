@@ -19,6 +19,7 @@ public sealed class ListOutline
     private readonly Dictionary<long, List<ListRow>> _rows = [];
     private readonly List<ListRow> _top = [];
     private readonly Dictionary<long, long> _assetFolders = [];
+    private readonly HashSet<long> _topAssets = [];
     private readonly Dictionary<long, long?> _folderParents = [];
     private readonly Dictionary<long, Folder> _folders = [];
 
@@ -36,6 +37,7 @@ public sealed class ListOutline
         if (shown is null)
         {
             _top.AddRange(refs.Select(r => new ListRow(false, r.Id)));
+            _topAssets.UnionWith(refs.Select(r => r.Id));
             return;
         }
         // Every folder below the one shown, with its parent (null for the shown folder's own subfolders).
@@ -60,6 +62,7 @@ public sealed class ListOutline
             {
                 // In the folder shown (or in one the tree does not know yet): a top-level row.
                 _top.Add(new ListRow(false, item.Id));
+                _topAssets.Add(item.Id);
                 continue;
             }
             Rows(item.FolderId).Add(new ListRow(false, item.Id));
@@ -106,6 +109,9 @@ public sealed class ListOutline
     /// <summary>The rows inside a folder row, or the top level for null.</summary>
     public IReadOnlyList<ListRow> Children(long? folder) =>
         folder is { } id ? _rows.GetValueOrDefault(id) ?? [] : _top;
+
+    /// <summary>Whether a row lists <paramref name="assetId"/>, at the top level or inside a folder row.</summary>
+    public bool Lists(long assetId) => _topAssets.Contains(assetId) || _assetFolders.ContainsKey(assetId);
 
     /// <summary>The folder rows from the top level down to the one holding <paramref name="assetId"/>; empty for a top-level file.</summary>
     public IReadOnlyList<long> FolderPath(long assetId)

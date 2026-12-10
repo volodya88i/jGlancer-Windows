@@ -37,7 +37,7 @@ internal sealed partial class BrowserPane
         {
             return;
         }
-        var list = model.ShowsList;
+        var list = model.ShowsRows;
         if (!list)
         {
             TileGrid.ScrollToVisible(index);
@@ -65,6 +65,8 @@ internal sealed partial class BrowserPane
         TileGrid.SizeChanged += OnGridMoved;
         FileList.ScrollInvalidated += OnGridMoved;
         FileList.SizeChanged += OnGridMoved;
+        FileColumns.ScrollInvalidated += OnGridMoved;
+        FileColumns.SizeChanged += OnGridMoved;
         // Once it is laid out: focus, and select the name without its extension.
         Dispatcher.UIThread.Post(() =>
         {
@@ -87,10 +89,12 @@ internal sealed partial class BrowserPane
         {
             return;
         }
-        if (Model.ShowsList)
+        if (Model.ShowsRows)
         {
-            // Over the name in its row (MAC-041).
-            if (FileList.NameRect(_renameId) is { } cell && FileList.TranslatePoint(cell.Position, RenameLayer) is { } place)
+            // Over the name in its row (MAC-041, W-135).
+            Control rows = Model.ShowsList ? FileList : FileColumns;
+            var rect = Model.ShowsList ? FileList.NameRect(_renameId) : FileColumns.NameRect(_renameId);
+            if (rect is { } cell && rows.TranslatePoint(cell.Position, RenameLayer) is { } place)
             {
                 field.Width = Math.Max(cell.Width, JGMetrics.ListNameMinWidth);
                 field.MinHeight = cell.Height;
@@ -131,6 +135,8 @@ internal sealed partial class BrowserPane
         TileGrid.SizeChanged -= OnGridMoved;
         FileList.ScrollInvalidated -= OnGridMoved;
         FileList.SizeChanged -= OnGridMoved;
+        FileColumns.ScrollInvalidated -= OnGridMoved;
+        FileColumns.SizeChanged -= OnGridMoved;
         var name = field.Text ?? "";
         var path = _renamePath;
         RenameLayer.Children.Remove(field);

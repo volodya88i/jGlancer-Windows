@@ -50,9 +50,10 @@
         <MenuItem Name="DuplicatesItem" Header="{l:T 'Find Duplicates…'}" />
       </MenuItem>
       <MenuItem Name="ViewMenu" Header="{l:T 'View|menu'}">
-        <!-- Grid or list (MAC-041). -->
+        <!-- Grid, list (MAC-041) or columns (W-135). -->
         <MenuItem Name="AsGridItem" Header="{l:T 'as Grid'}" ToggleType="Radio" GroupName="viewMode" />
         <MenuItem Name="AsListItem" Header="{l:T 'as List'}" ToggleType="Radio" GroupName="viewMode" />
+        <MenuItem Name="AsColumnsItem" Header="{l:T 'as Columns'}" ToggleType="Radio" GroupName="viewMode" />
         <Separator />
         <MenuItem Name="ShowSidebarItem" Header="{l:T 'Show Sidebar'}" ToggleType="CheckBox" />
         <MenuItem Name="ShowPreviewItem" Header="{l:T 'Show Preview'}" ToggleType="CheckBox" />

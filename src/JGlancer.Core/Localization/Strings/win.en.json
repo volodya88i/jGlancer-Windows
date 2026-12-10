@@ -358,5 +358,6 @@
   "Couldn't read “{0}” and {1} more in “{2}”": "Couldn't read “{0}” and {1} more in “{2}”",
   "…and {0} more": "…and {0} more",
   "jGlancer has no access to them, or their names cannot be used. Explorer can ask for access or rename them; jGlancer reads them again when it starts.": "jGlancer has no access to them, or their names cannot be used. Explorer can ask for access or rename them; jGlancer reads them again when it starts.",
-  "This folder is already in the library, inside “{0}”.": "This folder is already in the library, inside “{0}”."
+  "This folder is already in the library, inside “{0}”.": "This folder is already in the library, inside “{0}”.",
+  "as Columns": "as Columns"
 }

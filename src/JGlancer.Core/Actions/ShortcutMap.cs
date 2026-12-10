@@ -49,9 +49,10 @@ public enum ShortcutCommand
     ShowNames,
     IncludeSubfolders,
 
-    // Grid or list (macOS D-125: ⌃⌘1 / ⌃⌘2; Ctrl+Shift here, clear of AltGr).
+    // Grid or list (macOS D-125: ⌃⌘1 / ⌃⌘2; Ctrl+Shift here, clear of AltGr), or columns (W-135: Finder's ⌘3).
     AsGrid,
     AsList,
+    AsColumns,
 
     // Split view: on and off, side by side, stacked.
     SplitView,
@@ -109,6 +110,7 @@ public static class ShortcutCommands
         ShortcutCommand.ShowNames or ShortcutCommand.IncludeSubfolders => null,
         ShortcutCommand.AsGrid => new("D1", ActionModifiers.Control | ActionModifiers.Shift),
         ShortcutCommand.AsList => new("D2", ActionModifiers.Control | ActionModifiers.Shift),
+        ShortcutCommand.AsColumns => new("D3", ActionModifiers.Control | ActionModifiers.Shift),
         ShortcutCommand.SplitView => new("S", ActionModifiers.Control | ActionModifiers.Alt),
         ShortcutCommand.SplitSideBySide => new("V", ActionModifiers.Control | ActionModifiers.Alt),
         ShortcutCommand.SplitStacked => new("H", ActionModifiers.Control | ActionModifiers.Alt),
