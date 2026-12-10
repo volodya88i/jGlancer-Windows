@@ -22,7 +22,11 @@ public sealed partial class LibraryStore : IDisposable
         Migrate();
     }
 
-    /// <summary>Raised after every committed write transaction (on the writing thread).</summary>
+    /// <summary>
+    /// Raised after every committed write transaction that changed rows (on the writing thread). A write that changed
+    /// nothing, such as a rescan of an unchanged folder, wakes no observer: on a tree of thousands of folders each
+    /// would fetch its whole query again.
+    /// </summary>
     public event EventHandler? Changed;
 
     /// <summary>The database file, or null for an in-memory store.</summary>
@@ -119,13 +123,16 @@ public sealed partial class LibraryStore : IDisposable
         try
         {
             T result;
+            bool changed;
             using (var connection = Connect())
             {
                 // Plain SQL transactions: commands then need no transaction object of their own.
                 Sql.Execute(connection, "BEGIN IMMEDIATE");
                 try
                 {
+                    var before = TotalChanges(connection);
                     result = write(connection);
+                    changed = TotalChanges(connection) != before;
                     Sql.Execute(connection, "COMMIT");
                 }
                 catch
@@ -134,7 +141,10 @@ public sealed partial class LibraryStore : IDisposable
                     throw;
                 }
             }
-            Changed?.Invoke(this, EventArgs.Empty);
+            if (changed)
+            {
+                Changed?.Invoke(this, EventArgs.Empty);
+            }
             return result;
         }
         finally
@@ -142,6 +152,9 @@ public sealed partial class LibraryStore : IDisposable
             _writeLock.Release();
         }
     }
+
+    /// <summary>Rows inserted, updated or deleted on this connection since it opened (SQLite's <c>total_changes()</c>).</summary>
+    private static long TotalChanges(SqliteConnection connection) => Sql.Long(connection, "SELECT total_changes()") ?? 0;
 
     private void Migrate()
     {

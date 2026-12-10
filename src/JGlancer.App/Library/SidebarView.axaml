@@ -10,6 +10,11 @@
        changes; names fade (class "fade"), icons glide to the strip's middle (class "stripIcon"), what only the strip
        shows comes in (class "stripOnly"). LibraryView drives it (SidebarView.Fold.cs). -->
   <UserControl.Styles>
+    <!-- Names and paths beside the sidebar: under a row they covered the next one (the strip's rows too). -->
+    <Style Selector="Button">
+      <Setter Property="ToolTip.Placement" Value="Right" />
+      <Setter Property="ToolTip.VerticalOffset" Value="0" />
+    </Style>
     <!-- Folded or folding: the rows draw no highlight of their own; the selection mark does (it shrinks to a square). -->
     <Style Selector="lib|SidebarView.folding Button.row">
       <Setter Property="Background" Value="Transparent" />
@@ -31,7 +36,7 @@
               DragDrop.AllowDrop="True"
               AutomationProperties.Name="{l:T 'Trash'}">
         <StackPanel Orientation="Horizontal" Spacing="{x:Static d:JGSpacing.Xs}">
-          <d:JGIcon Classes="stripIcon" Tag="trash" Data="{x:Static d:JGIconData.Trash}" Foreground="{DynamicResource JG.text.secondary}" />
+          <d:JGIcon Classes="stripIcon" Tag="trash" Data="{x:Static d:JGGlyphs.Trash}" Foreground="{DynamicResource JG.text.secondary}" />
           <TextBlock Classes="body fade" Text="{l:T 'Trash'}" VerticalAlignment="Center" />
         </StackPanel>
       </Button>
@@ -50,7 +55,7 @@
               Classes="icon fade"
               ToolTip.Tip="{l:T 'Add Folder…'}"
               AutomationProperties.Name="{l:T 'Add Folder…'}">
-        <d:JGIcon Data="{x:Static d:JGIconData.Plus}" />
+        <d:JGIcon Data="{x:Static d:JGGlyphs.Plus}" />
       </Button>
     </Grid>
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -130,7 +135,7 @@
                 Classes="icon fade"
                 ToolTip.Tip="{l:T 'New Album'}"
                 AutomationProperties.Name="{l:T 'New Album'}">
-          <d:JGIcon Data="{x:Static d:JGIconData.Plus}" />
+          <d:JGIcon Data="{x:Static d:JGGlyphs.Plus}" />
         </Button>
       </Grid>
       </Panel>
@@ -143,12 +148,12 @@
   <!-- Hide Sidebar (docked) or Keep Sidebar Open (over the files), at the right of the first header row. -->
   <Button Name="FoldButton" Classes="icon fade" HorizontalAlignment="Right" VerticalAlignment="Top"
           Margin="{x:Static d:JGInsets.SidebarFoldButton}">
-    <d:JGIcon Data="{x:Static d:JGIconData.PanelLeft}" />
+    <d:JGIcon Data="{x:Static d:JGGlyphs.PanelLeft}" />
   </Button>
   <!-- On the strip: Show Sidebar, in the first row. -->
   <Button Name="ShowButton" Classes="icon stripOnly" HorizontalAlignment="Left" VerticalAlignment="Top"
           Width="{x:Static d:JGMetrics.SidebarStripWidth}" Height="{x:Static d:JGMetrics.BarHeight}">
-    <d:JGIcon Data="{x:Static d:JGIconData.PanelLeft}" />
+    <d:JGIcon Data="{x:Static d:JGGlyphs.PanelLeft}" />
   </Button>
   </Panel>
 </UserControl>

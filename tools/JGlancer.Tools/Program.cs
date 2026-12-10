@@ -4,7 +4,7 @@ using JGlancer.Tools;
 // Usage (from the repository root):
 //   dotnet run --project tools/JGlancer.Tools -- tokens
 //   dotnet run --project tools/JGlancer.Tools -- strings [path to Localizable.xcstrings]
-//   dotnet run --project tools/JGlancer.Tools -- icons <path to lucide-static package>
+//   dotnet run --project tools/JGlancer.Tools -- iconpack write   (the app's icons, W-122)
 //   dotnet run --project tools/JGlancer.Tools -- update-key <private key file, outside the repository>
 //   dotnet run --project tools/JGlancer.Tools -- update-sign <private key file> <version> <installer>
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
@@ -22,14 +22,6 @@ switch (command)
         {
             Write(RepoPaths.StringsOutput(root, language), json);
         }
-        break;
-    case "icons":
-        if (args.Length < 2)
-        {
-            return Fail("icons needs the path to an unpacked lucide-static package");
-        }
-        var names = File.ReadAllLines(RepoPaths.IconListInput(root));
-        Write(RepoPaths.IconsOutput(root), IconGenerator.Generate(File.ReadAllText(Path.Combine(args[1], "icon-nodes.json")), names));
         break;
     case "update-key":
         if (args.Length < 2 || File.Exists(args[1]))
@@ -89,6 +81,10 @@ switch (command)
     case "wicmodes" when OperatingSystem.IsWindows():
         ThumbBench.Modes(args[1]);
         break;
+    case "viewerbench" when OperatingSystem.IsWindows():
+        ThumbBench.Viewer(args[1], args.Length > 3 ? int.Parse(args[2], CultureInfo.InvariantCulture) : 3840,
+            args.Length > 3 ? int.Parse(args[3], CultureInfo.InvariantCulture) : 2160, args.Length > 4 ? int.Parse(args[4], CultureInfo.InvariantCulture) : 10);
+        break;
     case "thumbsizes" when OperatingSystem.IsWindows():
         ThumbBench.Sizes(args[1], args.Length > 2 ? int.Parse(args[2], CultureInfo.InvariantCulture) : 640);
         break;
@@ -100,10 +96,14 @@ switch (command)
         break;
     case "stems":
         return await StemBench.RunAsync(args[1], args[2], args[3], args[4], args.Contains("--cpu"));
+    case "iconpack":
+        return JGlancer.Tools.IconPackGenerator.Run(root, [.. args.Skip(1)]);
+    case "audio-export" when OperatingSystem.IsWindows():
+        return await AudioExportBench.RunAsync(args[1], args[2], [.. args.Skip(3)]);
     case "scan" when OperatingSystem.IsWindows():
         return await Bench.ScanAsync(Path.GetFullPath(args[1]), args.Contains("--metadata"));
     default:
-        return Fail("commands: tokens | strings [xcstrings] | icons <lucide-static dir> | metadump <files…> | synth <N> [--media] | scan <folder> [--metadata]");
+        return Fail("commands: tokens | strings [xcstrings] | iconpack write | iconpack preview <packs…> <png> | metadump <files…> | synth <N> [--media] | scan <folder> [--metadata]");
 }
 return 0;
 

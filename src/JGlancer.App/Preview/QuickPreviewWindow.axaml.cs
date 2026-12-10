@@ -322,6 +322,9 @@ internal sealed partial class QuickPreviewWindow : Window
         }
         switch (e.Key)
         {
+            case Key.Space when Support.SpaceRepeat.IsRepeat:
+                // A held Space closes it once, and never opens it again from the library behind.
+                break;
             case Key.Space or Key.Escape:
                 if (IsFullScreen)
                 {

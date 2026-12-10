@@ -23,7 +23,7 @@
         <!-- ⓘ: camera, codec and other details under the facts (the same switch as in Settings → Library). -->
         <Button Name="DetailsButton" Classes="icon"
                 ToolTip.Tip="{l:T 'Camera, codec and other details'}" AutomationProperties.Name="{l:T 'Camera, codec and other details'}">
-          <d:JGIcon Name="DetailsGlyph" Data="{x:Static d:JGIconData.Info}" />
+          <d:JGIcon Name="DetailsGlyph" Data="{x:Static d:JGGlyphs.Info}" />
         </Button>
         <!-- Move to the other place (D-127), and close. -->
         <lib:ModuleHeaderButtons Name="HeaderButtons" Module="Preview" />

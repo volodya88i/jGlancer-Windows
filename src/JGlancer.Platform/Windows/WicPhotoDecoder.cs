@@ -21,6 +21,9 @@ public sealed unsafe class WicPhotoDecoder : IPhotoDecoder
 
     /// <summary>The scaler's interpolation (experiments from the tools).</summary>
     internal static int Interpolation { get; set; } = InterpolationFant;
+
+    /// <summary>Wide-gamut photos converted to sRGB (off only in the tools' experiments).</summary>
+    internal static bool ConvertsColor { get; set; } = true;
     private static readonly Guid FactoryClass = new("cacaf262-9370-4615-a13b-9f5539da4c0a");
     private static readonly Guid PixelFormatPbgra = new("6fddc324-4e03-4bfe-b185-3d77768dc910");
 
@@ -150,7 +153,7 @@ public sealed unsafe class WicPhotoDecoder : IPhotoDecoder
                 return default;
             }
             var orientation = WicPhotoReader.Orientation(frame);
-            var profile = WicColor.WideProfile(factory, frame, owned);
+            var profile = ConvertsColor ? WicColor.WideProfile(factory, frame, owned) : null;
             var (fullWidth, fullHeight) = orientation >= 5 ? ((int)height, (int)width) : ((int)width, (int)height);
             IWICBitmapSource source = frame;
             var scale = PhotoScale.ToFit(width, height, boxWidth, boxHeight);

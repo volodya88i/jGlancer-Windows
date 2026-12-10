@@ -120,6 +120,12 @@ internal sealed partial class LibraryGrid
                 }
             }
         }
+        // A video scrubbed on its tile (W-127): the frame under the pointer in place of the thumbnail.
+        var scrubbed = Scrubbed(item.Id);
+        if (scrubbed is { } scrub)
+        {
+            bitmap = scrub.Frame;
+        }
         var radius = JGMetrics.RadiusSmall;
         // An image sequence (W-81): folded, two cards lie askew under its first frame.
         var sequence = _model.SequenceOf(item.Id);
@@ -165,11 +171,20 @@ internal sealed partial class LibraryGrid
                 DrawCrosshairs(context, colors.Accent, square);
             }
         });
+        if (scrubbed is { } at && bitmap is not null)
+        {
+            DrawScrubBar(context, colors, square, imageRect, at.Fraction);
+        }
         if (sequence is not null)
         {
             DrawSequenceBadge(context, colors, item.Id, sequence.Frames.Count, folded, imageRect);
         }
-        if (asset?.Duration is { } duration && DurationFormat.Positional(duration) is { } text)
+        if (scrubbed is { } where && DurationFormat.Positional(where.Seconds) is { } position)
+        {
+            // Where the frame is, not kept with the other badges (it changes with every move).
+            DrawBadge(context, colors, position, imageRect, remember: false);
+        }
+        else if (asset?.Duration is { } duration && DurationFormat.Positional(duration) is { } text)
         {
             DrawBadge(context, colors, text, imageRect);
         }
@@ -260,25 +275,27 @@ internal sealed partial class LibraryGrid
         var origin = new Point(badge.X + inset, badge.Y + (height - glyph) / 2);
         using (context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(origin.X, origin.Y)))
         {
-            context.DrawGeometry(null, new Pen(colors.Primary, 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), Glyphs.Get(JGCustomIcons.Stack));
+            JGIcon.Fill(context, Glyphs.Get(JGGlyphs.Stack), colors.Primary);
         }
         context.DrawText(formatted, new Point(badge.X + inset + glyph + inset / 2, badge.Y + (height - formatted.Height) / 2));
         var arrow = new Point(badge.X + inset + glyph + inset / 2 + formatted.Width + inset / 2, origin.Y);
         using (context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(arrow.X, arrow.Y)))
         {
-            context.DrawGeometry(null, new Pen(folded ? colors.Primary : colors.Accent, 2.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round),
-                Glyphs.Get(folded ? JGIconData.ChevronRight : JGIconData.ChevronLeft));
+            JGIcon.Fill(context, Glyphs.Get(folded ? JGGlyphs.ChevronRight : JGGlyphs.ChevronLeft), folded ? colors.Primary : colors.Accent);
         }
         _sequenceBadges[id] = badge;
     }
 
-    private void DrawBadge(DrawingContext context, TileColors colors, string text, Rect imageRect)
+    private void DrawBadge(DrawingContext context, TileColors colors, string text, Rect imageRect, bool remember = true)
     {
         if (!_badges.TryGetValue(text, out var formatted))
         {
             formatted = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, MonoFace,
                 JGTypeScale.Mono.Size, colors.Primary);
-            _badges[text] = formatted;
+            if (remember)
+            {
+                _badges[text] = formatted;
+            }
         }
         // Bottom right, as players and Explorer show it: the top corners hold the flag and often a picture's subject.
         var inset = JGMetrics.BadgeInset;
@@ -308,11 +325,11 @@ internal sealed partial class LibraryGrid
 
     private static void DrawGlyph(DrawingContext context, MediaKind kind, Rect square, IBrush brush, bool cloud = false)
     {
-        var data = cloud ? JGCustomIcons.Cloud : kind switch
+        var data = cloud ? JGGlyphs.Cloud : kind switch
         {
-            MediaKind.Video => JGIconData.Film,
-            MediaKind.Audio => JGIconData.AudioLines,
-            _ => JGIconData.Image,
+            MediaKind.Video => JGGlyphs.Film,
+            MediaKind.Audio => JGGlyphs.AudioLines,
+            _ => JGGlyphs.Image,
         };
         var size = JGMetrics.TileGlyphSize;
         var scale = size / 24;
@@ -320,7 +337,7 @@ internal sealed partial class LibraryGrid
         using (context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(origin.X, origin.Y)))
         {
             // A light stroke, like the macOS glyph's light weight.
-            context.DrawGeometry(null, new Pen(brush, 1.25, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), Glyphs.Get(data));
+            JGIcon.Fill(context, Glyphs.Get(data), brush);
         }
     }
 
@@ -417,6 +434,27 @@ internal sealed partial class LibraryGrid
         var scale = Math.Min(rect.Width / size.Width, rect.Height / size.Height);
         var fitted = new Size(Math.Round(size.Width * scale), Math.Round(size.Height * scale));
         return new Rect(rect.Center.X - fitted.Width / 2, rect.Center.Y - fitted.Height / 2, fitted.Width, fitted.Height);
+    }
+
+    /// <summary>
+    /// Where a scrubbed tile's frame is in its video (W-127): a bar along the bottom of the picture, inside the selection
+    /// edge and over it, the badge's colors (text on the scrim) so it stands out from the accent and from the frame.
+    /// </summary>
+    private static void DrawScrubBar(DrawingContext context, TileColors colors, Rect square, Rect imageRect, double fraction)
+    {
+        var inset = JGMetrics.SelectionEdgeWidth + JGSpacing.Xxs;
+        var height = JGMetrics.TileScrubLineHeight;
+        var left = Math.Max(imageRect.X, square.X + inset);
+        var right = Math.Min(imageRect.Right, square.Right - inset);
+        var bottom = Math.Min(imageRect.Bottom, square.Bottom - inset);
+        if (right - left < height)
+        {
+            return;
+        }
+        var track = new Rect(left, bottom - height, right - left, height);
+        var round = height / 2;
+        context.DrawRectangle(colors.Scrim, null, track, round, round);
+        context.DrawRectangle(colors.Primary, null, track.WithWidth(Math.Max(height, track.Width * Math.Clamp(fraction, 0, 1))), round, round);
     }
 
     /// <summary>The token brushes of one render pass.</summary>

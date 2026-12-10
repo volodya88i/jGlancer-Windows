@@ -7,7 +7,7 @@ namespace JGlancer.Platform.Tests;
 /// <summary>Registration written under a temporary key of its own (never the user's Explorer settings), then removed.</summary>
 public sealed class ExplorerRegistrationTests
 {
-    private static readonly ExplorerRegistration.Texts Texts = new("Quick Preview in jGlancer", "Open in jGlancer", "Media viewer", "Photo", "Video", "Audio");
+    private static readonly ExplorerRegistration.Texts Texts = new("Quick Preview in jGlancer", "Open in jGlancer", "Media viewer", "Photo", "Video", "Audio", "Convert with jGlancer");
 
     [Fact]
     public void RegisteringAddsOpenWithMenusAndCapabilitiesAndUnregisteringRemovesThem()
@@ -36,6 +36,14 @@ public sealed class ExplorerRegistrationTests
                 using var command = preview.OpenSubKey("command");
                 Assert.Equal(@"""C:\Apps\jGlancer.exe"" --preview ""%1""", command!.GetValue(null));
             }
+            using (var convert = root.OpenSubKey($@"Classes\SystemFileAssociations\.heic\shell\{ExplorerRegistration.ConvertVerb}"))
+            {
+                Assert.Equal("Convert with jGlancer", convert!.GetValue("MUIVerb"));
+                // Shown for any number of selected files.
+                Assert.Equal("Player", convert.GetValue("MultiSelectModel"));
+                using var command = convert.OpenSubKey("command");
+                Assert.Equal(@"""C:\Apps\jGlancer.exe"" --convert ""%1""", command!.GetValue(null));
+            }
             using (var folder = root.OpenSubKey($@"Classes\Directory\shell\{ExplorerRegistration.OpenFolderVerb}\command"))
             {
                 Assert.Equal(@"""C:\Apps\jGlancer.exe"" ""%V""", folder!.GetValue(null));
@@ -61,6 +69,7 @@ public sealed class ExplorerRegistrationTests
                 Assert.Equal(["Other.Viewer"], openWith!.GetValueNames());
             }
             Assert.Null(root.OpenSubKey($@"Classes\SystemFileAssociations\.mkv\shell\{ExplorerRegistration.QuickPreviewVerb}"));
+            Assert.Null(root.OpenSubKey($@"Classes\SystemFileAssociations\.heic\shell\{ExplorerRegistration.ConvertVerb}"));
             Assert.Null(root.OpenSubKey(@"Classes\jGlancer.Photo"));
             Assert.Null(root.OpenSubKey(@"jGlancer\Capabilities"));
             Assert.Empty(root.OpenSubKey("RegisteredApplications")!.GetValueNames());
@@ -177,6 +186,30 @@ public sealed class ExplorerRegistrationTests
                 // Named from the hive's root, where Windows looks it up.
                 Assert.Equal(@"Software\jGlancer\Capabilities", registered.GetValue("jGlancer"));
             }
+        }
+        finally
+        {
+            Registry.CurrentUser.DeleteSubKeyTree(name, throwOnMissingSubKey: false);
+        }
+    }
+
+    [Fact]
+    public void AnOlderRegistrationGetsConvertOnlyWhenRegistered()
+    {
+        var name = $@"Software\jGlancer-Tests-{Guid.NewGuid():N}";
+        using var root = Registry.CurrentUser.CreateSubKey(name);
+        try
+        {
+            var registration = new ExplorerRegistration(root, @"C:\Apps\jGlancer.exe") { NotifiesExplorer = false };
+            // Not registered: nothing is written.
+            Assert.False(registration.RepairIfOutdated(Texts));
+            Assert.Null(root.OpenSubKey("Classes"));
+            registration.Register(Texts);
+            Assert.False(registration.RepairIfOutdated(Texts));
+            // A registration from before 0.6.6 has no Convert entry.
+            root.DeleteSubKeyTree($@"Classes\SystemFileAssociations\.jpg\shell\{ExplorerRegistration.ConvertVerb}");
+            Assert.True(registration.RepairIfOutdated(Texts));
+            Assert.NotNull(root.OpenSubKey($@"Classes\SystemFileAssociations\.jpg\shell\{ExplorerRegistration.ConvertVerb}"));
         }
         finally
         {

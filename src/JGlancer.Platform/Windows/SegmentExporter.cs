@@ -17,7 +17,7 @@ namespace JGlancer.Platform.Windows;
 [SupportedOSPlatform("windows")]
 public static class SegmentExporter
 {
-    private static readonly string[] LosslessCodecs = ["flac", "alac", "wavpack", "tta", "ape", "truehd", "mlp"];
+    internal static readonly string[] LosslessCodecs = ["flac", "alac", "wavpack", "tta", "ape", "truehd", "mlp"];
 
     /// <summary>Writes the segment to <paramref name="target"/> (which must not exist yet).</summary>
     public static async Task ExportAsync(SegmentExportRequest request, string target, CancellationToken cancellation)
@@ -215,7 +215,7 @@ public static class SegmentExporter
     }
 
     /// <summary>Bits per sample of the source: from a PCM codec's name, else 24 for formats decoded to 32-bit, else 16.</summary>
-    private static int SourceBits(MpvAudioDecoder.AudioFacts facts)
+    internal static int SourceBits(MpvAudioDecoder.AudioFacts facts)
     {
         if (facts.Codec.Contains("24", StringComparison.Ordinal))
         {
@@ -229,7 +229,7 @@ public static class SegmentExporter
     }
 
     /// <summary>The PCM codec mpv decodes to: float stays float, otherwise the source's depth.</summary>
-    private static string PcmCodec(MpvAudioDecoder.AudioFacts facts, int bits) =>
+    internal static string PcmCodec(MpvAudioDecoder.AudioFacts facts, int bits) =>
         facts.Codec.Contains("f32", StringComparison.Ordinal) || facts.Codec.Contains("f64", StringComparison.Ordinal)
             ? "pcm_f32le"
             : bits switch

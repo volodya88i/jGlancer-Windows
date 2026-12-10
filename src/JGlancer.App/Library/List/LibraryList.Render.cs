@@ -104,7 +104,7 @@ internal sealed partial class LibraryList
         var secondary = this.Brush(JGColor.TextSecondary);
         if (row.IsFolder)
         {
-            DrawPath(context, item.IsExpanded ? JGIconData.ChevronDown : JGIconData.ChevronRight,
+            DrawPath(context, item.IsExpanded ? JGGlyphs.ChevronDown : JGGlyphs.ChevronRight,
                 new Rect(x + 2, middle - 6, 12, 12), secondary, 2);
         }
         var icon = new Rect(x + Disclosure, middle - IconSide / 2, IconSide, IconSide);
@@ -133,6 +133,10 @@ internal sealed partial class LibraryList
             var cell = Text(value, Math.Max(0, width - 2 * JGSpacing.Xs), 1, secondary);
             var cellX = column == ListColumn.Size ? columnX + width - JGSpacing.Xs - cell.Width : columnX + JGSpacing.Xs;
             context.DrawText(cell, new Point(cellX, middle - cell.Height / 2));
+        }
+        if (row.IsFolder && _dropFolder == row.Id)
+        {
+            DrawDropMark(context, y, height);
         }
     }
 
@@ -167,13 +171,13 @@ internal sealed partial class LibraryList
             }
             return;
         }
-        var glyph = row.IsFolder ? JGIconData.Folder
-            : asset?.IsCloudOnly == true ? JGCustomIcons.Cloud
+        var glyph = row.IsFolder ? JGGlyphs.Folder
+            : asset?.IsCloudOnly == true ? JGGlyphs.Cloud
             : asset?.Kind switch
             {
-                MediaKind.Video => JGIconData.Film,
-                MediaKind.Audio => JGIconData.AudioLines,
-                _ => JGIconData.Image,
+                MediaKind.Video => JGGlyphs.Film,
+                MediaKind.Audio => JGGlyphs.AudioLines,
+                _ => JGGlyphs.Image,
             };
         var side = Math.Min(box.Height, JGMetrics.IconSize);
         DrawPath(context, glyph, new Rect(box.Center.X - side / 2, box.Center.Y - side / 2, side, side),
@@ -189,7 +193,7 @@ internal sealed partial class LibraryList
             {
                 Paths[data] = geometry = Geometry.Parse(data);
             }
-            context.DrawGeometry(null, new Pen(brush, stroke, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), geometry);
+            JGIcon.Fill(context, geometry, brush);
         }
     }
 
@@ -213,7 +217,7 @@ internal sealed partial class LibraryList
             context.DrawText(title, new Point(textX, top + (HeaderHeight - title.Height) / 2));
             if (isSorted)
             {
-                DrawPath(context, state.Ascending ? JGIconData.ChevronUp : JGIconData.ChevronDown,
+                DrawPath(context, state.Ascending ? JGGlyphs.ChevronUp : JGGlyphs.ChevronDown,
                     new Rect(textX + title.Width + 4, top + HeaderHeight / 2 - 5, 10, 10), secondary, 2);
             }
             if (i > 0)

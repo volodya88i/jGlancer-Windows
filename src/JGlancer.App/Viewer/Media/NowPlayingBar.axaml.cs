@@ -107,11 +107,11 @@ internal sealed partial class NowPlayingBar : UserControl
             SetBackdrop(model.Cover);
         }
         PlayButton.IsEnabled = playback.Status != PlaybackStatus.Failed;
-        PlayGlyph.Data = playback.IsPlaying ? JGCustomIcons.PauseFilled : JGCustomIcons.PlayFilled;
+        PlayGlyph.Data = playback.IsPlaying ? JGGlyphs.Pause : JGGlyphs.Play;
         Label(PlayButton, L.T(playback.IsPlaying ? "Pause" : "Play"));
         PreviousButton.IsEnabled = playback.Queue.Count > 0;
         NextButton.IsEnabled = playback.Queue.HasNext;
-        MuteGlyph.Data = playback.IsMuted || playback.Volume <= 0 ? JGSolidIcons.VolumeOff : JGSolidIcons.Volume;
+        MuteGlyph.Data = playback.IsMuted || playback.Volume <= 0 ? JGGlyphs.VolumeOff : JGGlyphs.Volume;
         Label(MuteButton, L.T(playback.IsMuted ? "Unmute" : "Mute"));
         _updatingVolume = true;
         VolumeSlider.Value = playback.IsMuted ? 0 : playback.Volume * 100;

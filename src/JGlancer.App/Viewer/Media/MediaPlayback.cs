@@ -34,6 +34,12 @@ internal sealed class MediaPlayback : IDisposable
     /// <summary>A player paused or closed (one it paused may play on).</summary>
     private static event Action<MediaPlayback>? Stopped;
 
+    /// <summary>A player started playing (Windows' media controls follow the songs, W-129).</summary>
+    public static event Action<MediaPlayback>? AnyStarted;
+
+    /// <summary>This player closed.</summary>
+    public event EventHandler? Closed;
+
     /// <summary>The player that paused this one by starting, while this one waits to play on.</summary>
     private MediaPlayback? _pausedBy;
 
@@ -57,6 +63,10 @@ internal sealed class MediaPlayback : IDisposable
             if (Queue.Current is not null)
             {
                 (paused ? Stopped : Started)?.Invoke(this);
+                if (!paused)
+                {
+                    AnyStarted?.Invoke(this);
+                }
             }
         });
         Started += OnStarted;
@@ -578,6 +588,7 @@ internal sealed class MediaPlayback : IDisposable
         Started -= OnStarted;
         Stopped -= OnStopped;
         Stopped?.Invoke(this);
+        Closed?.Invoke(this, EventArgs.Empty);
         Player.Dispose();
     }
 }

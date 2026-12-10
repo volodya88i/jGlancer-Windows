@@ -67,7 +67,7 @@ internal sealed partial class SettingsWindow
         row.Children.Add(SettingsUi.Text(CommandName(command)));
         if (_store.Shortcuts.IsCustomized(command))
         {
-            var reset = SettingsUi.IconButton(JGIconData.RotateCcw, L.T("Restore Default"), () =>
+            var reset = SettingsUi.IconButton(JGGlyphs.RotateCcw, L.T("Restore Default"), () =>
             {
                 _shortcutNote = null;
                 _store.UpdateShortcuts(map =>
@@ -170,6 +170,7 @@ internal sealed partial class SettingsWindow
         ShortcutCommand.Compare => L.T("Compare"),
         ShortcutCommand.ShowInExplorer => L.T("Show in Explorer"),
         ShortcutCommand.CopyPath => L.T("Copy Path"),
+        ShortcutCommand.CopyText => L.T("Copy Text"),
         ShortcutCommand.MoveToTrash => L.T("Move to Recycle Bin"),
         ShortcutCommand.AddFolder => L.T("Add Folder…"),
         ShortcutCommand.NewAlbum => L.T("New Album"),

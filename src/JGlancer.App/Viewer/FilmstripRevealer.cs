@@ -125,7 +125,7 @@ internal sealed class FilmstripRevealer
         }
         var collapsed = Settings.FilmstripCollapsed;
         _toggle.IsVisible = _isAvailable;
-        _glyph.Data = collapsed ? JGIconData.ChevronUp : JGIconData.ChevronDown;
+        _glyph.Data = collapsed ? JGGlyphs.ChevronUp : JGGlyphs.ChevronDown;
         var label = L.T(collapsed ? "Show Filmstrip" : "Hide Filmstrip");
         ToolTip.SetTip(_toggle, label);
         AutomationProperties.SetName(_toggle, label);

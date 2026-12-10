@@ -31,8 +31,11 @@ internal static class RepoPaths
     public static string StringsOutput(string root, string language) =>
         Path.Combine(root, "src", "JGlancer.Core", "Localization", "Strings", $"mac.{language}.json");
 
-    public static string IconListInput(string root) => Path.Combine(root, "tools", "JGlancer.Tools", "icons.txt");
+    /// <summary>Every icon the app draws and the pack icon of each (W-122).</summary>
+    public static string IconSlots(string root) => Path.Combine(root, "tools", "JGlancer.Tools", "IconPacks", "slots.txt");
 
-    public static string IconsOutput(string root) =>
-        Path.Combine(root, "src", "JGlancer.Design", "Icons", "JGIconData.g.cs");
+    /// <summary>The app's own SVG of each icon, app/&lt;Slot&gt;.svg.</summary>
+    public static string AppIcons(string root) => Path.Combine(root, "tools", "JGlancer.Tools", "IconPacks", "app");
+
+    public static string GlyphsOutput(string root) => Path.Combine(root, "src", "JGlancer.Design", "Icons", "JGGlyphs.g.cs");
 }

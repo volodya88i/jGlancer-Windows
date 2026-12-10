@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using Avalonia.Threading;
 using JGlancer.App.FileOps;
 using JGlancer.Core.FileOps;
@@ -21,7 +22,7 @@ internal sealed record StemJob(string Song, string Folder, bool FolderIsNew, Ste
 /// removes this run's partial files and the folder it made. Done: a toast with Show in Explorer, and Ctrl+Z moves
 /// what it made to the Recycle Bin. The original song is never touched. UI thread only, except the work itself.
 /// </summary>
-internal sealed class StemJobs(string modelFolder, FileOperationsModel fileOps) : IDisposable
+internal sealed class StemJobs(string modelFolder, FileOperationsModel fileOps) : Support.IBackgroundJobs, IDisposable
 {
     private readonly Queue<StemJob> _waiting = new();
     private CancellationTokenSource? _stop;
@@ -41,6 +42,29 @@ internal sealed class StemJobs(string modelFolder, FileOperationsModel fileOps) 
 
     /// <summary>A job started, moved on or ended.</summary>
     public event EventHandler? Changed;
+
+    public string? Title => Current is { } job ? L.T("Splitting “{0}”…", Path.GetFileName(job.Song)) : null;
+
+    public string? Subject => Current?.Song;
+
+    public string StopName => L.T("Stop Splitting");
+
+    public string Detail
+    {
+        get
+        {
+            var parts = new List<string> { Progress.ToString("P0", CultureInfo.CurrentCulture) };
+            if (Remaining is { } left)
+            {
+                parts.Add(L.T("{0} left", Core.Model.DurationFormat.Positional(Math.Ceiling(left.TotalSeconds)) ?? ""));
+            }
+            if (Waiting > 0)
+            {
+                parts.Add(L.Plural("{0} more waiting", Waiting));
+            }
+            return string.Join(" · ", parts);
+        }
+    }
 
     public string ModelFolder => modelFolder;
 

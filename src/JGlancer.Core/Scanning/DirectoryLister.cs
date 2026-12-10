@@ -5,7 +5,8 @@ namespace JGlancer.Core.Scanning;
 
 /// <summary>
 /// Lists one directory for stage 1: media files with their file-system facts, and visible subdirectories. Hidden
-/// items, links and non-media files are skipped.
+/// items, links and non-media files are skipped. So are subdirectories and media files whose names are no valid text
+/// (<see cref="Utf16Text"/>): the library cannot store them, and they are reported instead.
 /// </summary>
 public sealed class DirectoryLister(IDirectoryReader reader)
 {
@@ -16,25 +17,32 @@ public sealed class DirectoryLister(IDirectoryReader reader)
     {
         var files = new List<ScannedFile>();
         var subdirectories = new List<string>();
+        List<string>? unusable = null;
         foreach (var entry in Reader.Read(directory))
         {
             if (entry.IsHidden || entry.IsLink)
             {
                 continue;
             }
-            if (entry.IsDirectory)
+            var classification = entry.IsDirectory ? null : MediaClassifier.Classify(entry.Name);
+            if (!entry.IsDirectory && classification is null)
             {
-                subdirectories.Add(entry.Name);
                 continue;
             }
-            if (MediaClassifier.Classify(entry.Name) is not { } classification)
+            if (!Utf16Text.IsWellFormed(entry.Name))
             {
+                (unusable ??= []).Add(Utf16Text.Repaired(entry.Name));
+                continue;
+            }
+            if (classification is null)
+            {
+                subdirectories.Add(entry.Name);
                 continue;
             }
             files.Add(new ScannedFile(entry.Name, classification.Kind, classification.TypeIdentifier, entry.Size,
                 entry.ModifiedAt, entry.CreatedAt, entry.FileId, entry.IsCloudOnly));
         }
-        return new DirectoryScan(rootId, relativePath, files, subdirectories, now ?? DateTimeOffset.UtcNow);
+        return new DirectoryScan(rootId, relativePath, files, subdirectories, now ?? DateTimeOffset.UtcNow, unusable);
     }
 }
 

@@ -33,7 +33,8 @@ internal sealed partial class MainWindow
 
     private void AttachActions()
     {
-        Library.LibraryGrid.ContextMenuRequested += async (_, _) => await ShowContextMenuAsync(Library.LibraryGrid);
+        Library.LibraryGrid.ContextMenuRequested += async (_, _) =>
+            Library.LibraryGrid.HoldHoverWhileOpen(await ShowContextMenuAsync(Library.LibraryGrid));
         Library.LibraryList.ContextMenuRequested += async (_, _) => await ShowContextMenuAsync(Library.LibraryList);
         Library.LibraryList.FolderMenuRequested += (_, folderId) => ShowFolderMenu(Library.LibraryList, folderId);
         AddHandler(PointerReleasedEvent, OnViewerPointerReleased, RoutingStrategies.Bubble, handledEventsToo: true);

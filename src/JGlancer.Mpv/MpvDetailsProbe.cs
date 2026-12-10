@@ -62,6 +62,47 @@ public static class MpvDetailsProbe
         return details;
     }
 
+    /// <summary>
+    /// The first video track's frame (as stored, before any rotation), frame rate and the file's length (Convert…,
+    /// W-125); null when the file has no video. Nothing is decoded.
+    /// </summary>
+    public static async Task<VideoShape?> VideoShapeAsync(string path, CancellationToken cancellation)
+    {
+        var loaded = new TaskCompletionSource<VideoShape?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var player = new MpvPlayer([("ao", "null"), ("vo", "null")], withVideo: true);
+        player.FileLoaded += () => loaded.TrySetResult(Shape(player));
+        player.Ended += _ => loaded.TrySetResult(null);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        timeout.CancelAfter(Limit);
+        using var registration = timeout.Token.Register(() => loaded.TrySetResult(null));
+        player.Load(path, paused: true);
+        return await loaded.Task.ConfigureAwait(false);
+    }
+
+    private static VideoShape? Shape(MpvPlayer player)
+    {
+        var count = Integer(player.GetString("track-list/count")) ?? 0;
+        var hasAudio = false;
+        VideoShape? shape = null;
+        for (var i = 0; i < count; i++)
+        {
+            var track = $"track-list/{i}/";
+            var type = player.GetString(track + "type");
+            if (type == "audio")
+            {
+                hasAudio = true;
+            }
+            else if (type == "video" && shape is null && player.GetString(track + "image") != "yes"
+                && Integer(player.GetString(track + "demux-w")) is > 0 and var width
+                && Integer(player.GetString(track + "demux-h")) is > 0 and var height)
+            {
+                shape = new VideoShape((int)width, (int)height, Positive(Number(player.GetString(track + "demux-fps"))) ?? 0,
+                    Positive(Number(player.GetString("duration"))) ?? 0, false);
+            }
+        }
+        return shape is null ? null : shape with { HasAudio = hasAudio };
+    }
+
     /// <summary>"pcm_s24le" → 24; FFmpeg's PCM names carry the depth, other codecs have none.</summary>
     internal static int? PcmDepth(string codec)
     {
@@ -81,3 +122,6 @@ public static class MpvDetailsProbe
 
     private static double? Positive(double? value) => value is > 0 ? value : null;
 }
+
+/// <summary>A video's frame as stored (before rotation), frames per second (0: unknown), length in seconds (0: unknown).</summary>
+public sealed record VideoShape(int Width, int Height, double FrameRate, double Duration, bool HasAudio);

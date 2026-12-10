@@ -19,8 +19,21 @@ public sealed class ActionRegistryTests
     {
         var menu = Ids(ActionRegistry.Menu(Selection(1, ActionPlace.Library, MediaKind.Photo), W6, NoPrimary));
         Assert.Equal(
-            [[ActionId.Open, ActionId.QuickPreview, ActionId.OpenWith], [ActionId.SetFolderIcon], [ActionId.GetInfo, ActionId.ShowInExplorer, ActionId.CopyPath, ActionId.Copy]],
+            [[ActionId.Open, ActionId.QuickPreview, ActionId.OpenWith], [ActionId.SetFolderIcon], [ActionId.GetInfo, ActionId.ShowInExplorer, ActionId.CopyPath, ActionId.Copy, ActionId.CopyText]],
             menu);
+    }
+
+    [Theory]
+    [InlineData(1, ActionPlace.Library, MediaKind.Photo, ActionAvailability.Enabled)]
+    [InlineData(1, ActionPlace.Album, MediaKind.Photo, ActionAvailability.Enabled)]
+    [InlineData(1, ActionPlace.Viewer, MediaKind.Photo, ActionAvailability.Enabled)]
+    [InlineData(2, ActionPlace.Library, MediaKind.Photo, ActionAvailability.Hidden)]
+    [InlineData(1, ActionPlace.Viewer, MediaKind.Video, ActionAvailability.Hidden)]
+    [InlineData(1, ActionPlace.Compare, MediaKind.Photo, ActionAvailability.Hidden)]
+    public void TheTextOfOnePhotoCanBeCopied(int count, ActionPlace place, MediaKind kind, ActionAvailability expected)
+    {
+        Assert.Equal(expected, ActionRegistry.Availability(ActionId.CopyText, Selection(count, place, kind), W6, NoPrimary));
+        Assert.Equal("Ctrl+Shift+T", ActionRegistry.Shortcut(ActionId.CopyText)!.Gesture);
     }
 
     [Fact]

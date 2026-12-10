@@ -40,6 +40,7 @@ internal sealed partial class MainWindow
         fileOps.FilesChanging += (_, paths) =>
         {
             _preview?.Release(paths);
+            JGlancer.App.Viewer.Media.FrameReaders.ReleaseAll();
             if (_mediaViewer?.Model?.Current is { } playing && paths.Any(p => Core.Store.LibraryPaths.IsSameOrInside(playing.Path, p)))
             {
                 _mediaViewer.Model.Playback.Stop();
@@ -47,6 +48,7 @@ internal sealed partial class MainWindow
         };
         TitleBar.AttachUndo(fileOps);
         AttachStems(model, fileOps);
+        AttachConversions(fileOps);
         TitleBar.SettingsRequested += (_, _) => OpenSettings();
         AddHandler(KeyDownEvent, OnFileOperationKey, Avalonia.Interactivity.RoutingStrategies.Bubble);
         AttachFileDrop();

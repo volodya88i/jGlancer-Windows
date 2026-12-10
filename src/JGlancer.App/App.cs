@@ -137,6 +137,8 @@ internal sealed partial class App : Application
             return;
         }
         Support.PopupGlass.Install();
+        Support.Animate.InstallPopups();
+        Support.SpaceRepeat.Install();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             _desktop = desktop;
@@ -181,9 +183,10 @@ internal sealed partial class App : Application
             ApplySpaceHelper();
             if (!options.IsEphemeral && Environment.ProcessPath is { } executable)
             {
-                // An Explorer registration from before 0.3.4 moves to where Windows' Default Apps finds it (W-80).
+                // An older Explorer registration is written again: before 0.3.4 Windows' Default Apps did not find it
+                // (W-80), before 0.6.6 it had no "Convert with jGlancer" (W-125).
                 var texts = DefaultApps.Texts;
-                _ = Task.Run(() => Platform.Windows.ExplorerRegistration.ForCurrentUser(executable).RepairIfMisplaced(texts));
+                _ = Task.Run(() => Platform.Windows.ExplorerRegistration.ForCurrentUser(executable).RepairIfOutdated(texts));
             }
             SettingsStore.Current.Changed += (_, change) =>
             {
@@ -211,6 +214,11 @@ internal sealed partial class App : Application
                 // "Quick Preview in jGlancer": the preview alone; the app quits with it (macOS D-69).
                 _ = ShowExplorerPreviewAsync([file], file, activate: true);
             }
+            else if (launch.Convert.Count > 0)
+            {
+                // "Convert with jGlancer": that window alone; the app quits with it (W-125).
+                ShowExplorerConvert(launch.Convert);
+            }
             else
             {
                 OpenMainWindow(launch.Paths);
@@ -223,6 +231,8 @@ internal sealed partial class App : Application
     private bool _exiting;
     private MainWindow? _window;
     private Preview.ExplorerPreview? _explorerPreview;
+    private readonly List<Conversion.ConvertWindow> _convertWindows = [];
+    private Conversion.ConvertWindow? _explorerConvert;
 
     /// <summary>
     /// The library window. Launched for a media file it is the viewer alone and the library loads only when asked
@@ -339,10 +349,39 @@ internal sealed partial class App : Application
     /// <summary>Nothing left on screen and nothing to wait for: the app ends.</summary>
     private void ShutDownIfIdle()
     {
-        if (!_exiting && _window is null && _explorerPreview?.IsOpen != true && _spaceHelper is null)
+        if (!_exiting && _window is null && _explorerPreview?.IsOpen != true && _spaceHelper is null && _convertWindows.Count == 0)
         {
             _desktop?.Shutdown();
         }
+    }
+
+    /// <summary>
+    /// "Convert with jGlancer" (W-125): Explorer starts the app once per selected file, so the files gather in one
+    /// window until Convert is pressed; later ones open another. Without the library window the app ends with the last.
+    /// </summary>
+    private void ShowExplorerConvert(IReadOnlyList<string> files)
+    {
+        if (_explorerConvert is { HasStarted: false } open)
+        {
+            open.Add(files);
+            open.Activate();
+            return;
+        }
+        var window = Conversion.ConvertWindow.Standalone(files, SettingsStore.Current.Settings.Convert);
+        _explorerConvert = window;
+        _convertWindows.Add(window);
+        window.Started += (_, run) => SettingsStore.Current.Update(s => s with { Convert = run.Choice });
+        window.Closed += (_, _) =>
+        {
+            _convertWindows.Remove(window);
+            if (ReferenceEquals(_explorerConvert, window))
+            {
+                _explorerConvert = null;
+            }
+            ShutDownIfIdle();
+        };
+        window.Show();
+        window.Activate();
     }
 
     /// <summary>Quick Preview of files from Explorer, without the library window.</summary>
@@ -399,6 +438,10 @@ internal sealed partial class App : Application
         if (request.Preview is { } file)
         {
             await ShowExplorerPreviewAsync([file], file, activate: true);
+        }
+        else if (request.Convert.Count > 0)
+        {
+            ShowExplorerConvert(request.Convert);
         }
         else if (!request.Background)
         {

@@ -36,15 +36,15 @@ internal static class FlagStyle
         _ => L.T("Purple"),
     };
 
-    /// <summary>The filled star, parsed once (the Lucide outline, filled and stroked in one color).</summary>
-    public static Geometry Star { get; } = StreamGeometry.Parse(JGIconData.Star);
+    /// <summary>The filled star, parsed once.</summary>
+    public static Geometry Star { get; } = StreamGeometry.Parse(JGGlyphs.Star);
 
     /// <summary>A filled star of <paramref name="size"/> in the flag's color (menus, beside names); an × for Remove Flag.</summary>
     public static Control Glyph(Control owner, AssetFlag flag, double size)
     {
         if (flag == AssetFlag.None)
         {
-            return new JGIcon { Data = JGIconData.X, Width = size, Height = size, Foreground = owner.Brush(JGColor.TextSecondary) };
+            return new JGIcon { Data = JGGlyphs.X, Width = size, Height = size, Foreground = owner.Brush(JGColor.TextSecondary) };
         }
         // Bound, not looked up now: a menu item is built before it is in a window, and a lookup there found nothing
         // (the stars showed gray).
@@ -70,7 +70,7 @@ internal static class FlagStyle
         var scale = box.Width / 24;
         using (context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(box.X, box.Y)))
         {
-            context.DrawGeometry(brush, new Pen(brush, 2, lineJoin: PenLineJoin.Round), Star);
+            JGIcon.Fill(context, Star, brush);
         }
     }
 }

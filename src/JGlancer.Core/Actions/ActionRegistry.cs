@@ -41,6 +41,15 @@ public enum ActionId
 
     /// <summary>Songs split into vocals, drums, bass and the rest as separate files (W-85).</summary>
     SplitIntoStems,
+
+    /// <summary>A video's sound as its own file, a track at a time (W-121).</summary>
+    ExportAudio,
+
+    /// <summary>Photos, videos and songs as new files in another format, size or quality (W-125).</summary>
+    Convert,
+
+    /// <summary>The text Windows reads in one photo, onto the clipboard (W-128).</summary>
+    CopyText,
 }
 
 /// <summary>Modifier keys of an <see cref="ActionShortcut"/>.</summary>
@@ -139,10 +148,10 @@ public static class ActionRegistry
     public static IReadOnlyList<IReadOnlyList<ActionId>> Sections { get; } =
     [
         [ActionId.Open, ActionId.QuickPreview, ActionId.PlayInMiniPlayer, ActionId.Compare, ActionId.OpenWith, ActionId.EditInPrimaryApp],
-        [ActionId.RotateLeft, ActionId.RotateRight, ActionId.Edit, ActionId.SplitIntoStems],
+        [ActionId.RotateLeft, ActionId.RotateRight, ActionId.Edit, ActionId.SplitIntoStems, ActionId.ExportAudio, ActionId.Convert],
         [ActionId.AddToAlbum, ActionId.RemoveFromAlbum, ActionId.SetAlbumCover, ActionId.SetFolderIcon, ActionId.MoveTo, ActionId.CopyTo, ActionId.Rename],
         [ActionId.Flag],
-        [ActionId.GetInfo, ActionId.ShowInExplorer, ActionId.CopyPath, ActionId.Copy],
+        [ActionId.GetInfo, ActionId.ShowInExplorer, ActionId.CopyPath, ActionId.Copy, ActionId.CopyText],
         [ActionId.MoveToTrash],
     ];
 
@@ -165,6 +174,7 @@ public static class ActionRegistry
         [ActionId.ShowInExplorer] = new("R", ActionModifiers.Control | ActionModifiers.Alt),
         [ActionId.CopyPath] = new("C", ActionModifiers.Control | ActionModifiers.Shift),
         [ActionId.Copy] = new("C", ActionModifiers.Control),
+        [ActionId.CopyText] = new("T", ActionModifiers.Control | ActionModifiers.Shift),
         [ActionId.MoveToTrash] = new("Delete"),
         [ActionId.RemoveFromAlbum] = new("Delete"),
     };
@@ -212,6 +222,21 @@ public static class ActionRegistry
                 return features.Contains(ActionFeature.StemSplitting) && selection.Kinds.Count == 1 && selection.Kinds.Contains(MediaKind.Audio)
                     ? ActionAvailability.Enabled
                     : ActionAvailability.Hidden;
+            case ActionId.ExportAudio:
+                // Videos only, one at a time: its tracks are chosen in the window.
+                if (!features.Contains(ActionFeature.FileOperations) || selection.Kinds.Count != 1 || !selection.Kinds.Contains(MediaKind.Video))
+                {
+                    return ActionAvailability.Hidden;
+                }
+                return selection.FileCount == 1 ? ActionAvailability.Enabled : ActionAvailability.Disabled;
+            case ActionId.CopyText:
+                // One photo: its text is read when asked.
+                return selection.FileCount == 1 && selection.Kinds.Count == 1 && selection.Kinds.Contains(MediaKind.Photo)
+                    ? ActionAvailability.Enabled
+                    : ActionAvailability.Hidden;
+            case ActionId.Convert:
+                // Any files of any kinds; the originals are only read.
+                return features.Contains(ActionFeature.FileOperations) ? ActionAvailability.Enabled : ActionAvailability.Hidden;
             case ActionId.Open or ActionId.QuickPreview:
                 // In a viewer the file is already open.
                 return selection.Place == ActionPlace.Viewer ? ActionAvailability.Hidden : ActionAvailability.Enabled;

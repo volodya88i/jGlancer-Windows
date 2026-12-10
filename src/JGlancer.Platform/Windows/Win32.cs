@@ -57,9 +57,16 @@ internal static unsafe partial class Win32
         return handle;
     }
 
-    /// <summary>The <c>\\?\</c> form of an absolute path, so Win32 accepts paths longer than 260 characters.</summary>
+    /// <summary>
+    /// The <c>\\?\</c> form of an absolute path, so Win32 accepts paths longer than 260 characters, and names that end
+    /// with a dot or a space (which <see cref="Path.GetFullPath(string)"/> would trim) stay as they are.
+    /// </summary>
     public static string LongPath(string path)
     {
+        if (Core.Store.LibraryPaths.ForFileSystem(path) is var kept && kept.StartsWith(@"\\?\", StringComparison.Ordinal))
+        {
+            return kept;
+        }
         var full = Path.GetFullPath(path);
         if (full.StartsWith(@"\\?\", StringComparison.Ordinal))
         {

@@ -1,3 +1,4 @@
+using JGlancer.Core.Model;
 using JGlancer.Core.Store;
 using JGlancer.Core.Tests.Support;
 using static JGlancer.Core.Tests.Store.StoreTestSupport;
@@ -37,6 +38,50 @@ public sealed class MigrationAndRootTests
         await Assert.ThrowsAsync<RootOverlapsException>(() => store.AddRootAsync(@"D:\"));
         await store.AddRootAsync(@"D:\Media\Photos 2");
         Assert.Equal(2, (await store.RootsAsync()).Count);
+    }
+
+    /// <summary>
+    /// A folder above library folders is added and they become part of it (owner, 2026-12-10, W-134): their files keep
+    /// their ids, so flags, albums and details stay; a folder inside a library folder is still refused.
+    /// </summary>
+    [Fact]
+    public async Task AFolderAboveLibraryFoldersTakesThemInWithTheirFiles()
+    {
+        using var store = LibraryStore.InMemory();
+        var clientA = await store.AddRootAsync(@"D:\Footage\Client A");
+        var shoot = await store.AddRootAsync(@"D:\Footage\Client B\Shoot 1");
+        var other = await store.AddRootAsync(@"D:\Music");
+        await store.ScanAsync(clientA.Id, "", [File("a.mov", fileId: 1)], ["Card"]);
+        await store.ScanAsync(clientA.Id, "Card", [File("b.mov", fileId: 2)]);
+        await store.ScanAsync(shoot.Id, "", [File("c.mov", fileId: 3)]);
+        await store.ScanAsync(other.Id, "", [File("d.mp3", fileId: 4)]);
+        var before = await store.IdsByNameAsync();
+        var foldersBefore = (await store.FoldersAsync(clientA.Id)).Concat(await store.FoldersAsync(shoot.Id)).Select(f => f.Id).ToHashSet();
+        await store.SetFlagAsync(AssetFlag.Red, [before["b.mov"]]);
+        var album = await store.CreateAlbumAsync("Selects");
+        await store.AddToAlbumAsync(album.Id, [before["c.mov"]]);
+        await store.SetRootIconAsync(clientA.Id, new FolderIcon.Emoji("🎬"));
+
+        await Assert.ThrowsAsync<RootOverlapsException>(() => store.AddRootAsync(@"D:\Footage"));
+        var footage = await store.AddRootAsync(@"D:\Footage", absorbContained: true);
+        await Assert.ThrowsAsync<RootOverlapsException>(() => store.AddRootAsync(@"D:\Footage\Client C", absorbContained: true));
+
+        Assert.Equal([@"D:\Music", @"D:\Footage"], (await store.RootsAsync()).Select(r => r.Path));
+        var folders = await store.FoldersAsync(footage.Id);
+        Assert.Equal(["", "Client A", "Client A/Card", "Client B", "Client B/Shoot 1"], folders.Select(f => f.RelativePath));
+        Assert.Equal(["Footage", "Client A", "Card", "Client B", "Shoot 1"], folders.Select(f => f.Name));
+        // The old library folders' rows are the new one's now, same ids, linked into its tree.
+        Assert.Subset(folders.Select(f => f.Id).ToHashSet(), foldersBefore);
+        var tree = FolderNode.Tree(folders)!;
+        Assert.Equal(["Footage", "Client A", "Card"], tree.PathTo(folders.Single(f => f.RelativePath == "Client A/Card").Id)!.Select(n => n.Folder.Name));
+        Assert.Equal(before, await store.IdsByNameAsync());
+        Assert.Equal(@"D:\Footage\Client A\Card\b.mov", await store.FilePathAsync(before["b.mov"]));
+        Assert.Equal(AssetFlag.Red, (await store.FlagsAsync([before["b.mov"]]))[before["b.mov"]]);
+        Assert.Equal([before["c.mov"]], await store.AlbumOrderAsync(album.Id));
+        Assert.Empty(await store.RootIconsAsync());
+        Assert.Equal(3, (await store.AssetRefsAsync(new() { Scope = QueryScope.InFolder(tree.Id, true) })).Count);
+        // A scan of the new folder finds the files where they were.
+        Assert.False((await store.ScanAsync(footage.Id, "Client A/Card", [File("b.mov", fileId: 2)])).HasChanges);
     }
 
     [Fact]

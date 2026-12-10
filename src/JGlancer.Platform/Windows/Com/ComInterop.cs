@@ -32,6 +32,24 @@ internal static unsafe partial class ComInterop
         return Wrap<T>(pointer);
     }
 
+    /// <summary>
+    /// A native pointer to <paramref name="instance"/> (a <c>[GeneratedComClass]</c>) as interface
+    /// <paramref name="interfaceId"/>, with a reference the caller releases.
+    /// </summary>
+    public static nint Expose(object instance, Guid interfaceId)
+    {
+        var unknown = Wrappers.GetOrCreateComInterfaceForObject(instance, CreateComInterfaceFlags.None);
+        try
+        {
+            Marshal.ThrowExceptionForHR(Marshal.QueryInterface(unknown, in interfaceId, out var pointer));
+            return pointer;
+        }
+        finally
+        {
+            Marshal.Release(unknown);
+        }
+    }
+
     /// <summary>Wraps a native interface pointer (taking over its reference) as <typeparamref name="T"/>.</summary>
     public static T Wrap<T>(nint pointer)
         where T : class

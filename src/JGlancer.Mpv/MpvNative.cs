@@ -41,6 +41,10 @@ internal static unsafe partial class MpvNative
     public const int RenderParamOpenGlFbo = 3;
     public const int RenderParamFlipY = 4;
     public const int RenderParamBlockForTargetTime = 12;
+    public const int RenderParamSwSize = 17;
+    public const int RenderParamSwFormat = 18;
+    public const int RenderParamSwStride = 19;
+    public const int RenderParamSwPointer = 20;
 
     public const ulong RenderUpdateFrame = 1;
 

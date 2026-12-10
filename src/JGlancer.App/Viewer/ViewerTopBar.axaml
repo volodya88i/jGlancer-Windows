@@ -14,7 +14,7 @@
     <Grid Name="BarGrid" ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" VerticalAlignment="Center">
       <Button Name="BackButton" Classes="tertiary" AutomationProperties.Name="{l:T 'Library'}">
         <StackPanel Orientation="Horizontal" Spacing="{x:Static d:JGSpacing.Xxs}">
-          <d:JGIcon Data="{x:Static d:JGIconData.ChevronLeft}" Foreground="{DynamicResource JG.text.secondary}" />
+          <d:JGIcon Data="{x:Static d:JGGlyphs.ChevronLeft}" Foreground="{DynamicResource JG.text.secondary}" />
           <TextBlock Classes="button" Text="{l:T 'Library'}" VerticalAlignment="Center" />
         </StackPanel>
       </Button>
@@ -30,13 +30,13 @@
       <Button Name="AddFolderButton" Grid.Column="3" Classes="tertiary" HorizontalAlignment="Right" IsVisible="False"
               AutomationProperties.Name="{l:T 'Add Folder'}">
         <StackPanel Orientation="Horizontal" Spacing="{x:Static d:JGSpacing.Xxs}">
-          <d:JGIcon Data="{x:Static d:JGIconData.Plus}" Foreground="{DynamicResource JG.text.secondary}" />
+          <d:JGIcon Data="{x:Static d:JGGlyphs.Plus}" Foreground="{DynamicResource JG.text.secondary}" />
           <TextBlock Classes="button" Text="{l:T 'Add Folder'}" VerticalAlignment="Center" />
         </StackPanel>
       </Button>
       <!-- Get Info (Alt+Enter) for the file shown, in every viewer (W6). -->
       <Button Name="InfoButton" Grid.Column="5" Classes="viewer" ToolTip.Tip="{l:T 'Get Info'}" AutomationProperties.Name="{l:T 'Get Info'}">
-        <d:JGIcon Data="{x:Static d:JGIconData.Info}" />
+        <d:JGIcon Data="{x:Static d:JGGlyphs.Info}" />
       </Button>
     </Grid>
   </Border>

@@ -70,6 +70,12 @@ public enum UndoKind
 
     /// <summary>The files and folder a stem split made (W-85): undoing moves them to the Recycle Bin.</summary>
     SplitStems,
+
+    /// <summary>The audio files Export Audio… made (W-121): undoing moves them to the Recycle Bin.</summary>
+    ExportAudio,
+
+    /// <summary>The files Convert… made (W-125): undoing moves them to the Recycle Bin.</summary>
+    Convert,
 }
 
 /// <summary>What undoes (or redoes) one operation: steps to run in order.</summary>

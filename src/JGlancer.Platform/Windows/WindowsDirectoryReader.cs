@@ -14,7 +14,6 @@ public sealed unsafe class WindowsDirectoryReader : IDirectoryReader
 {
     private const int BufferSize = 64 * 1024;
     private const uint AttributeHidden = 0x2;
-    private const uint AttributeSystem = 0x4;
     private const uint AttributeDirectory = 0x10;
     private const uint AttributeReparsePoint = 0x400;
 
@@ -64,7 +63,7 @@ public sealed unsafe class WindowsDirectoryReader : IDirectoryReader
                 entries.Add(new DirectoryEntry(
                     name,
                     isDirectory,
-                    (attributes & (AttributeHidden | AttributeSystem)) != 0 || name.StartsWith('.'),
+                    (attributes & AttributeHidden) != 0 || name.StartsWith('.'),
                     (attributes & AttributeReparsePoint) != 0,
                     isDirectory ? 0 : *(long*)(entry + 40),
                     FileTime(*(long*)(entry + 24)),

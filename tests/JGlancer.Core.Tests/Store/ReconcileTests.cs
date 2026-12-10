@@ -20,6 +20,33 @@ public sealed class ReconcileTests
     }
 
     [Fact]
+    public async Task ABatchOfFoldersIsRecordedInOneTransactionAndRescansThatChangeNothingWakeNoObserver()
+    {
+        using var store = LibraryStore.InMemory();
+        var root = await store.AddRootAsync(@"C:\lib");
+        DirectoryScan[] batch =
+        [
+            new(root.Id, "", [], ["Client"], Base),
+            new(root.Id, "Client", [], ["Card"], Base),
+            new(root.Id, "Client/Card", [], ["CLIP"], Base),
+            new(root.Id, "Client/Card/CLIP", [File("a.mov", fileId: 1, kind: MediaKind.Video)], [], Base),
+        ];
+        var changes = 0;
+        store.Changed += (_, _) => Interlocked.Increment(ref changes);
+        var results = await store.ApplyDirectoryScansAsync(batch, new FakeProbe());
+        Assert.Equal([0, 0, 0, 1], results.Select(r => r.Added));
+        Assert.Equal(1, changes);
+        Assert.Equal(["", "Client", "Client/Card", "Client/Card/CLIP"], (await store.FoldersAsync(root.Id)).Select(f => f.RelativePath));
+
+        // The same tree again: nothing changed, so observers (the sidebar, the grid) are not woken.
+        Assert.All(await store.ApplyDirectoryScansAsync(batch, new FakeProbe()), r => Assert.False(r.HasChanges));
+        Assert.False((await store.ScanAsync(root.Id, "Client/Card/CLIP", [File("a.mov", fileId: 1, kind: MediaKind.Video)])).HasChanges);
+        Assert.Equal(1, changes);
+        await store.ScanAsync(root.Id, "Client/Card/CLIP", []);
+        Assert.Equal(2, changes);
+    }
+
+    [Fact]
     public async Task ModifiedFileIsUpdatedAndQueuedForMetadataAgain()
     {
         using var store = LibraryStore.InMemory();

@@ -24,6 +24,37 @@ public static class LibraryPaths
         return trimmed.Length == 2 && trimmed[1] == ':' ? trimmed + Path.DirectorySeparatorChar : trimmed;
     }
 
+    /// <summary>
+    /// The form of an absolute path to give .NET's and Windows' file functions. On Windows they trim a dot or a space
+    /// at the end of a name ("Card." → "Card"), which folders made on a Mac or a NAS can have, and then look for a
+    /// folder that does not exist; such a path gets the <c>\\?\</c> prefix, which turns the trimming off. Other paths,
+    /// and every path elsewhere, are returned as they are.
+    /// </summary>
+    public static string ForFileSystem(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        if (!OperatingSystem.IsWindows() || path.StartsWith(@"\\?\", StringComparison.Ordinal) || !Path.IsPathFullyQualified(path))
+        {
+            return path;
+        }
+        var trimmed = false;
+        foreach (var name in path.Split('\\', '/'))
+        {
+            if (name is "." or "..")
+            {
+                // A \\?\ path is taken literally: these would not be resolved.
+                return path;
+            }
+            trimmed |= name.Length > 0 && name[^1] is '.' or ' ';
+        }
+        if (!trimmed)
+        {
+            return path;
+        }
+        var full = path.Replace('/', '\\');
+        return full.StartsWith(@"\\", StringComparison.Ordinal) ? @"\\?\UNC\" + full[2..] : @"\\?\" + full;
+    }
+
     /// <summary><paramref name="name"/> inside <paramref name="directory"/>.</summary>
     public static string Combine(string directory, string name)
     {

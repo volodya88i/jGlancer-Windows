@@ -23,6 +23,18 @@ public sealed class NaturalSortKeyTests
     }
 
     [Fact]
+    public void HalfAnEmojiSortsAsAReplacementCharacter()
+    {
+        // A program that shortens names can cut an emoji in half; normalizing such a string throws.
+        Assert.Equal(NaturalSortKey.Make("clip � 2.mov"), NaturalSortKey.Make("clip \uD83C 2.mov"));
+        Assert.Equal(NaturalSortKey.Make("x�"), NaturalSortKey.Make("x\uDE00"));
+        Assert.True(Utf16Text.IsWellFormed("clip 🎬.mov"));
+        Assert.False(Utf16Text.IsWellFormed("clip \uD83C.mov"));
+        Assert.False(Utf16Text.IsWellFormed("\uDE00\uD83C"));
+        Assert.Equal("🎬 ��", Utf16Text.Repaired("🎬 \uDE00\uD83C"));
+    }
+
+    [Fact]
     public void DecomposedAndComposedNamesShareAKey() =>
         Assert.Equal(NaturalSortKey.Make("café"), NaturalSortKey.Make("café"));
 

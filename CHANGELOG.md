@@ -3,6 +3,54 @@
 All notable changes to jGlancer for Windows. Versions are `major.minor.patch`: the minor number grows with new
 features or something removed, the patch number with fixes; the version changes with each published release.
 
+## 0.6.6 — 2026-12-10
+
+- New: Export Audio… in a video's menu saves its sound as M4A, WAV or FLAC; a video with several audio tracks lets you
+  tick which, each saved as its own file.
+- New: Convert… in the menu of photos, videos and songs: photos to JPEG, PNG, WebP, AVIF or TIFF (smaller sizes too;
+  the date taken and camera details stay in JPEG and TIFF), videos to MP4 (H.264, HEVC or AV1, on the graphics card when
+  it can) or their sound alone, songs to MP3, M4A, Opus, FLAC or WAV. New files go beside the originals or into a chosen
+  folder and never replace anything; Ctrl+Z moves them to the Recycle Bin.
+- New: "Convert with jGlancer" in Explorer's menu for media files (when jGlancer is registered with Explorer in
+  Settings → Windows), for any number of files.
+- New: resting the pointer on a video's seek bar shows the frame at that time above it, with the time.
+- New: rest the pointer on a video's tile for a moment, then move it across: the tile plays through the video's
+  frames, with the time in its badge.
+- New: Copy Text (Ctrl+Shift+T) copies the text in a photo. In the photo viewer the text button marks the text on the
+  photo itself: drag across it to select, Ctrl+C or Copy to copy. Windows reads it offline, in each language it has
+  text recognition for; unusual fonts and handwriting may come out wrong.
+- New: the song that plays shows in Windows' media controls (the volume flyout, the lock screen, taskbar widgets)
+  with its title, artist, album, cover and progress; their play, pause, next, previous and seek bar control it.
+- New: when a library folder holds folders jGlancer cannot read (no access, or names it cannot use), the status bar
+  names the first of them and how many more; its tooltip lists them. Before, they were left out without a word.
+- Changed: a segment dragged out of a player is a copy kept in %LOCALAPPDATA%\jGlancer\Dragged Segments, so DaVinci
+  Resolve and other editors keep finding it; the app never removes these copies.
+- Changed: new icons throughout, in one style: Material Symbols Sharp (sharp corners, solid shapes); the segment's
+  export button has a short arrow.
+- Changed: short animations: the search field opens out of its button, files fade in when another folder shows,
+  unfolded subfolders, Settings sections, the photo viewer and menus fade in, buttons fade their hover colour. Reduce
+  Motion (Settings) or Windows' animation effects off turn them off.
+- Changed: a folder that contains folders already in the library can be added: they become part of it, with their
+  flags, albums and details, and leave the sidebar until it is scanned. A folder inside a library folder still is not
+  added; the message says which library folder holds it.
+- Faster: a HEIC photo opens about twice as fast in the viewer; its neighbours are prepared after it, not beside it.
+- Faster: adding or rescanning a folder with thousands of subfolders takes about half the time.
+- Fixed: with Windows' display scaling above 100 % the size map showed an enlarged part of itself under misplaced outlines.
+- Fixed: clicking the grid or list button that was already on turned its highlight off.
+- Fixed: in the list view files could not be dropped onto a folder row; they now move or copy there as on the sidebar,
+  and a folded folder held under the drag unfolds.
+- Fixed: music often clicked as a new file started; sound now fades in over its first 15 ms.
+- Fixed: sound still clicked when it started in the middle of a file: after a click on the seek bar or the waveform,
+  when a song went on in the mini player, or a preview's video in the player.
+- Fixed: holding Space a little too long opened and closed Quick Preview over and over.
+- Fixed: a tooltip could cover its own button; tooltips now sit under their control (sidebar rows: to the right).
+- Fixed: one file or folder whose name holds half an emoji (cut short by the program that made it) could stop a big
+  folder from being added, or leave out every folder scanned after it. Such a name is now skipped and the rest is added.
+- Fixed: folders that Explorer shows but that have the System attribute (often those with a custom icon) were left out
+  of the library with everything inside them.
+- Fixed: folders whose names end with a dot or a space (made on a Mac or a NAS) were left out of the library with
+  everything inside them.
+
 ## 0.6.4 — 2026-11-27
 
 - New: a size map. View ▸ Show Size Map (Ctrl+Alt+T) shows the folder's files as rectangles by size, folders inside folders, colored by kind; hover names a file, a click selects it, a double-click opens a file or shows a folder.

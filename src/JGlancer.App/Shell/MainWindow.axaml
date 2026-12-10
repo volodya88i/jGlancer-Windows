@@ -5,7 +5,7 @@
         xmlns:library="using:JGlancer.App.Library"
         xmlns:fileops="using:JGlancer.App.FileOps"
         xmlns:media="using:JGlancer.App.Viewer.Media"
-        xmlns:stems="using:JGlancer.App.Stems"
+        xmlns:support="using:JGlancer.App.Support"
         x:Class="JGlancer.App.Shell.MainWindow"
         Title="jGlancer"
         Icon="avares://jGlancer/Assets/jGlancer.ico"
@@ -34,8 +34,9 @@
       <!-- Folders being added (W-70) above the file operations' messages, at the bottom. -->
       <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center">
         <library:ScanProgressView Name="ScanProgress" />
-        <!-- Songs being split into stems (W-85). -->
-        <stems:StemProgressView Name="StemProgress" />
+        <!-- Songs being split into stems (W-85), files being converted (W-125). -->
+        <support:JobProgressView Name="StemProgress" />
+        <support:JobProgressView Name="ConvertProgress" />
         <fileops:ToastView Name="Toasts" />
       </StackPanel>
     </Panel>

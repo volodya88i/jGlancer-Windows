@@ -124,7 +124,7 @@ internal sealed record DeveloperOptions
     /// <summary>`--duplicates`: opens Edit ▸ Find Duplicates… (a snapshot then shows that window).</summary>
     public bool Duplicates { get; init; }
 
-    /// <summary><c>--folder-icon &lt;symbol|emoji|photo&gt;</c>: gives the first library folder that icon (a Lucide name, an emoji, or the first photo's picture).</summary>
+    /// <summary><c>--folder-icon &lt;symbol|emoji|photo&gt;</c>: gives the first library folder that icon (a symbol's stored name, an emoji, or the first photo's picture).</summary>
     public string? FolderIcon { get; init; }
 
     /// <summary><c>--folder-icon-picker</c>: opens Folder Icon… on the first library folder (a snapshot then shows that window).</summary>
@@ -138,6 +138,9 @@ internal sealed record DeveloperOptions
 
     /// <summary><c>--music-panel</c>: with <c>--open-first --open-kind audio</c>, analyzes the song and shows the key and tempo panel in the window, so a snapshot holds it.</summary>
     public bool MusicPanel { get; init; }
+
+    /// <summary><c>--photo-text</c>: with <c>--open-first</c>, reads the photo's text and shows the text panel in the window, so a snapshot holds it.</summary>
+    public bool PhotoText { get; init; }
     public Avalonia.Size? WindowSize { get; init; }
     public bool NoWindowsThumbnailCache { get; init; }
     public bool Segment { get; init; }
@@ -219,6 +222,7 @@ internal sealed record DeveloperOptions
             ViewerStep = (int)(Number("--viewer-step") ?? 0),
             ShowFilmstrip = args.Contains("--show-filmstrip", StringComparer.OrdinalIgnoreCase),
             MusicPanel = args.Contains("--music-panel", StringComparer.OrdinalIgnoreCase),
+            PhotoText = args.Contains("--photo-text", StringComparer.OrdinalIgnoreCase),
             NoWindowsThumbnailCache = args.Contains("--no-windows-thumbcache", StringComparer.OrdinalIgnoreCase),
             Segment = args.Contains("--segment", StringComparer.OrdinalIgnoreCase),
             SelectKind = Value("--select-kind") switch { "photo" => JGlancer.Core.Model.MediaKind.Photo, "video" => JGlancer.Core.Model.MediaKind.Video, "audio" => JGlancer.Core.Model.MediaKind.Audio, _ => null },

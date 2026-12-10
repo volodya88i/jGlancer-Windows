@@ -64,12 +64,15 @@ internal sealed partial class LibraryGrid
             _hoverIndex = hover;
             InvalidateVisual();
         }
+        var buttons = e.GetCurrentPoint(this).Properties;
+        ScrubAt(buttons.IsLeftButtonPressed || buttons.IsRightButtonPressed ? null : hover, point);
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);
-        if (_hoverIndex is not null)
+        EndScrub();
+        if (_hoverIndex is not null && !_holdsHover)
         {
             FadeHover(_hoverIndex, null);
             _hoverIndex = null;
@@ -101,6 +104,7 @@ internal sealed partial class LibraryGrid
                     selection.Select(id);
                 }
                 e.Handled = true;
+                _holdsHover = true;
                 ContextMenuRequested?.Invoke(this, id);
                 return;
             }

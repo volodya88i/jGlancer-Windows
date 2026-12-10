@@ -52,19 +52,19 @@
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{x:Static d:JGSpacing.Xxs}">
           <!-- Above every window or not (remembered); the pin in the accent while it is. -->
           <Button Name="PinButton" Classes="icon" chrome:WindowDecorationProperties.ElementRole="User">
-            <d:JGIcon Name="PinGlyph" Data="{x:Static d:JGCustomIcons.Pin}" />
+            <d:JGIcon Name="PinGlyph" Data="{x:Static d:JGGlyphs.Pin}" />
           </Button>
           <Button Name="OpenButton" Classes="icon" chrome:WindowDecorationProperties.ElementRole="User"
                   ToolTip.Tip="{l:T 'Open in Viewer'}" AutomationProperties.Name="{l:T 'Open in Viewer'}">
-            <d:JGIcon Data="{x:Static d:JGIconData.SquareArrowOutUpRight}" />
+            <d:JGIcon Data="{x:Static d:JGGlyphs.SquareArrowOutUpRight}" />
           </Button>
           <Button Name="InfoButton" Classes="icon" chrome:WindowDecorationProperties.ElementRole="User"
                   ToolTip.Tip="{l:T 'Get Info'}" AutomationProperties.Name="{l:T 'Get Info'}">
-            <d:JGIcon Data="{x:Static d:JGIconData.Info}" />
+            <d:JGIcon Data="{x:Static d:JGGlyphs.Info}" />
           </Button>
           <Button Name="CloseButton" Classes="icon" chrome:WindowDecorationProperties.ElementRole="User"
                   ToolTip.Tip="{l:T 'Close'}" AutomationProperties.Name="{l:T 'Close'}">
-            <d:JGIcon Data="{x:Static d:JGIconData.X}" />
+            <d:JGIcon Data="{x:Static d:JGGlyphs.X}" />
           </Button>
         </StackPanel>
       </Grid>

@@ -43,7 +43,7 @@ internal sealed partial class SidebarView
 
     private Button PinRow(long folderId, string name, string path, bool isSelected)
     {
-        var pin = new JGIcon { Data = JGCustomIcons.Pin, VerticalAlignment = VerticalAlignment.Center };
+        var pin = new JGIcon { Data = JGGlyphs.Pin, VerticalAlignment = VerticalAlignment.Center };
         pin[!JGIcon.ForegroundProperty] = this.GetResourceObservable(JGColor.TextTertiary.ResourceKey).ToBinding();
         var text = new TextBlock { Text = name, Classes = { "body" }, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
         text[!TextBlock.ForegroundProperty] = this.GetResourceObservable((isSelected ? JGColor.TextPrimary : JGColor.TextSecondary).ResourceKey).ToBinding();

@@ -44,6 +44,7 @@
         <MenuItem Name="RedoItem" Header="{l:T 'Redo'}" InputGesture="Ctrl+Y" />
         <Separator />
         <MenuItem Name="CopyItem" Header="{l:T 'Copy'}" InputGesture="Ctrl+C" />
+        <MenuItem Name="CopyTextItem" Header="{l:T 'Copy Text'}" />
         <MenuItem Name="SelectAllItem" Header="{l:T 'Select All'}" InputGesture="Ctrl+A" />
         <MenuItem Name="FindItem" Header="{l:T 'Find'}" />
         <MenuItem Name="DuplicatesItem" Header="{l:T 'Find Duplicates…'}" />

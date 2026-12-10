@@ -42,6 +42,12 @@ internal interface IActionHost
 
     /// <summary>Asks how to split the songs into stems and queues them (W-85).</summary>
     void SplitIntoStems(IReadOnlyList<string> songs);
+
+    /// <summary>Asks which audio tracks of the video to save, and how, and saves them (W-121).</summary>
+    void ExportAudio(string video);
+
+    /// <summary>Asks what the files become and converts them in the background (W-125).</summary>
+    void Convert(IReadOnlyList<string> files);
 }
 
 /// <summary>
@@ -81,6 +87,8 @@ internal sealed class ActionPerformer(AppServices services, IActionHost host)
         ActionId.PlayInMiniPlayer => L.T("Play in Mini Player"),
         ActionId.Compare => L.T("Compare"),
         ActionId.SplitIntoStems => L.T("Split into Stems…"),
+        ActionId.ExportAudio => L.T("Export Audio…"),
+        ActionId.Convert => L.T("Convert…"),
         ActionId.OpenWith => L.T("Open With"),
         ActionId.EditInPrimaryApp => target?.Kind is { } kind && OpenWith.Settings.Primary(kind) is { } app
             ? L.T("Edit in {0}", app.Name)
@@ -89,6 +97,7 @@ internal sealed class ActionPerformer(AppServices services, IActionHost host)
         ActionId.ShowInExplorer => L.T("Show in Explorer"),
         ActionId.CopyPath => L.T("Copy Path"),
         ActionId.Copy => L.T("Copy"),
+        ActionId.CopyText => L.T("Copy Text"),
         ActionId.MoveTo => L.T("Move to…"),
         ActionId.CopyTo => L.T("Copy to…"),
         ActionId.Rename => L.T("Rename…"),
@@ -122,6 +131,12 @@ internal sealed class ActionPerformer(AppServices services, IActionHost host)
             case ActionId.SplitIntoStems:
                 host.SplitIntoStems(await target.Paths());
                 break;
+            case ActionId.ExportAudio when await target.Paths() is [var video]:
+                host.ExportAudio(video);
+                break;
+            case ActionId.Convert:
+                host.Convert(await target.Paths());
+                break;
             case ActionId.Compare when target.AssetIds.Count == 2:
                 host.Compare(target.AssetIds);
                 break;
@@ -139,6 +154,9 @@ internal sealed class ActionPerformer(AppServices services, IActionHost host)
                 break;
             case ActionId.Copy:
                 await CopyFilesAsync(target);
+                break;
+            case ActionId.CopyText when await target.Paths() is [var photo]:
+                await CopyTextAsync(photo);
                 break;
             case ActionId.MoveTo or ActionId.CopyTo:
                 await TransferAsync(target, null, id == ActionId.CopyTo);
@@ -292,6 +310,22 @@ internal sealed class ActionPerformer(AppServices services, IActionHost host)
     }
 
     /// <summary>The files on the clipboard (paste in Explorer copies them).</summary>
+    /// <summary>Copy Text: every line Windows reads in the photo, or a toast saying why there is none.</summary>
+    private async Task CopyTextAsync(string photo)
+    {
+        var text = await Viewer.PhotoText.ReadAsync(photo);
+        if (text is not { Lines.Count: > 0 })
+        {
+            host.FileOps.ShowMessage(await Viewer.PhotoText.NothingAsync(text, brief: true));
+            return;
+        }
+        if (host.Window.Clipboard is { } clipboard)
+        {
+            await clipboard.SetTextAsync(text.Text);
+            host.FileOps.ShowMessage(L.Plural("Copied {0} lines of text", text.Lines.Count));
+        }
+    }
+
     private async Task CopyFilesAsync(ActionTarget target)
     {
         if (host.Window.Clipboard is not { } clipboard)

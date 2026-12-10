@@ -158,6 +158,19 @@
   "Five or more photos named with numbers one after another (render_001 … render_090) show as a stack; a click on its count unfolds it.": "Five or more photos named with numbers one after another (render_001 … render_090) show as a stack; a click on its count unfolds it.",
   "Split into Stems…": "Split into Stems…",
   "Split into Stems": "Split into Stems",
+  "Export Audio…": "Export Audio…",
+  "Export Audio": "Export Audio",
+  "Export Audio from “{0}”": "Export Audio from “{0}”",
+  "Export|button": "Export",
+  "Format": "Format",
+  "AAC, small files; a lossless track stays lossless (Apple Lossless).": "AAC, small files; a lossless track stays lossless (Apple Lossless).",
+  "Uncompressed, as the track decodes: the largest files.": "Uncompressed, as the track decodes: the largest files.",
+  "Lossless, about half the size of WAV.": "Lossless, about half the size of WAV.",
+  "“{0}” has no sound": "“{0}” has no sound",
+  "Exporting the audio of “{0}”…": "Exporting the audio of “{0}”…",
+  "Exported “{0}”": "Exported “{0}”",
+  "Exported audio tracks: {0}": "Exported audio tracks: {0}",
+  "Couldn't export the audio of “{0}”": "Couldn't export the audio of “{0}”",
   "Split into {0} stems": {
     "one": "Split into {0} stem",
     "other": "Split into {0} stems"
@@ -283,5 +296,67 @@
   "Hide Preview": "Hide Preview",
   "Hide Size Map": "Hide Size Map",
   "Hide Sidebar": "Hide Sidebar",
-  "Keep Sidebar Open": "Keep Sidebar Open"
+  "Keep Sidebar Open": "Keep Sidebar Open",
+  "Convert…": "Convert…",
+  "Convert": "Convert",
+  "Convert|button": "Convert",
+  "Beside the Originals": "Beside the Originals",
+  "Beside the originals": "Beside the originals",
+  "Remove the location": "Remove the location",
+  "Sound Only": "Sound Only",
+  "High|quality": "High",
+  "Medium|quality": "Medium",
+  "Small|quality": "Small",
+  "Original|size": "Original",
+  "Convert “{0}”": "Convert “{0}”",
+  "Convert {0} files": {
+    "one": "Convert {0} file",
+    "other": "Convert {0} files"
+  },
+  "Lossless, keeps transparency; without the camera details.": "Lossless, keeps transparency; without the camera details.",
+  "Lossless; keeps the date taken and the camera details.": "Lossless; keeps the date taken and the camera details.",
+  "Small files, read by browsers and newer apps; without the camera details.": "Small files, read by browsers and newer apps; without the camera details.",
+  "Keeps the date taken and the camera details; transparency becomes white.": "Keeps the date taken and the camera details; transparency becomes white.",
+  "The first sound track, in the audio format below.": "The first sound track, in the audio format below.",
+  "MP4 with the first sound track; subtitles are left out. The graphics card encodes when it can.": "MP4 with the first sound track; subtitles are left out. The graphics card encodes when it can.",
+  "Titles and artists are kept; the cover is left out.": "Titles and artists are kept; the cover is left out.",
+  "Converting stopped": "Converting stopped",
+  "Couldn't convert {0} files": {
+    "one": "Couldn't convert {0} file",
+    "other": "Couldn't convert {0} files"
+  },
+  "Converted to “{0}”": "Converted to “{0}”",
+  "Converted {0} files": {
+    "one": "Converted {0} file",
+    "other": "Converted {0} files"
+  },
+  "{0} couldn't be converted": {
+    "one": "{0} couldn't be converted",
+    "other": "{0} couldn't be converted"
+  },
+  "Converting “{0}”…": "Converting “{0}”…",
+  "Stop Converting": "Stop Converting",
+  "Convert with jGlancer": "Convert with jGlancer",
+  "Copy Text": "Copy Text",
+  "Copied {0} lines of text": {
+    "one": "Copied {0} line of text",
+    "other": "Copied {0} lines of text"
+  },
+  "No text found in this photo": "No text found in this photo",
+  "Can't read this photo": "Can't read this photo",
+  "Windows has no text recognition for your languages": "Windows has no text recognition for your languages",
+  "Windows has no text recognition for your languages. It comes with a language's Optical character recognition feature: Settings → Time & language → Language & region.": "Windows has no text recognition for your languages. It comes with a language's Optical character recognition feature: Settings → Time & language → Language & region.",
+  "Text in the Photo": "Text in the Photo",
+  "Copy All": "Copy All",
+  "Reading the text…": "Reading the text…",
+  "Copied": "Copied",
+  "Windows reads printed text best: unusual fonts, handwriting and small or blurry text may come out wrong.": "Windows reads printed text best: unusual fonts, handwriting and small or blurry text may come out wrong.",
+  "Hide the Text": "Hide the Text",
+  "Ctrl+C copies what is selected": "Ctrl+C copies what is selected",
+  "Drag across the text to select it": "Drag across the text to select it",
+  "Couldn't read “{0}” in “{1}”": "Couldn't read “{0}” in “{1}”",
+  "Couldn't read “{0}” and {1} more in “{2}”": "Couldn't read “{0}” and {1} more in “{2}”",
+  "…and {0} more": "…and {0} more",
+  "jGlancer has no access to them, or their names cannot be used. Explorer can ask for access or rename them; jGlancer reads them again when it starts.": "jGlancer has no access to them, or their names cannot be used. Explorer can ask for access or rename them; jGlancer reads them again when it starts.",
+  "This folder is already in the library, inside “{0}”.": "This folder is already in the library, inside “{0}”."
 }

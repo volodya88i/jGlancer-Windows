@@ -70,8 +70,9 @@ Mel-Band RoFormer vocals model — MIT
   The architecture is Mel-Band RoFormer (Wang et al., 2023). Converted to ONNX; not part of the installer, downloaded
   when a split into 2 stems at High Quality first needs it.
 
-Lucide icons — ISC
-  Copyright (c) Lucide Contributors; parts Copyright (c) Cole Bemis (Feather, MIT). https://lucide.dev
+Material Symbols (Sharp, filled) — Apache License 2.0 (Apache-2.0.txt)
+  Copyright Google LLC. https://github.com/google/material-design-icons  The app's icons: their outlines, scaled
+  to the app's 24-unit canvas and stored as path data.
 
 
 The MIT licence
@@ -89,15 +90,3 @@ The MIT licence
   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
   SOFTWARE.
-
-
-The ISC licence (Lucide)
-
-  Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby
-  granted, provided that the above copyright notice and this permission notice appear in all copies.
-
-  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL
-  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
-  INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
-  AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
-  PERFORMANCE OF THIS SOFTWARE.

@@ -23,7 +23,7 @@ internal sealed class ModuleHeaderButtons : StackPanel
         Orientation = Orientation.Horizontal;
         VerticalAlignment = VerticalAlignment.Center;
         _move.Content = _moveGlyph;
-        _close.Content = new JGIcon { Data = JGIconData.X };
+        _close.Content = new JGIcon { Data = JGGlyphs.X };
         _move.Click += (_, _) => Library?.MoveModule(Module);
         _close.Click += (_, _) => Library?.SetModuleVisible(Module, false);
         Children.Add(_move);
@@ -58,7 +58,7 @@ internal sealed class ModuleHeaderButtons : StackPanel
 
     private void Update()
     {
-        _moveGlyph.Data = _slot == ModuleSlot.Right ? JGIconData.PanelBottom : JGIconData.PanelRight;
+        _moveGlyph.Data = _slot == ModuleSlot.Right ? JGGlyphs.PanelBottom : JGGlyphs.PanelRight;
         var move = _slot == ModuleSlot.Right ? L.T("Move Down") : L.T("Move to the Right");
         ToolTip.SetTip(_move, move);
         AutomationProperties.SetName(_move, move);

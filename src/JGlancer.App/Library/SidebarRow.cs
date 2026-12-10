@@ -21,9 +21,9 @@ internal sealed record SidebarRow(
     /// <summary>Left padding: one small step per level (macOS: depth × 12).</summary>
     public Thickness Indent => new(Depth * JGSpacing.S, 0, 0, 0);
 
-    public string Icon => IsRoot ? JGIconData.HardDrive : JGIconData.Folder;
+    public string Icon => IsRoot ? JGGlyphs.HardDrive : JGGlyphs.Folder;
 
-    public string Chevron => IsExpanded ? JGIconData.ChevronDown : JGIconData.ChevronRight;
+    public string Chevron => IsExpanded ? JGGlyphs.ChevronDown : JGGlyphs.ChevronRight;
 
     /// <summary>Flattens the trees of <paramref name="roots"/> in sidebar order, children of expanded folders only.</summary>
     public static List<SidebarRow> Build(

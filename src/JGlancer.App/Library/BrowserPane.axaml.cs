@@ -49,7 +49,12 @@ internal sealed partial class BrowserPane : UserControl
                         UpdateStatusLine();
                     }
                 };
-                model.StateChanged += (_, _) => UpdateViewMode();
+                model.StateChanged += (_, _) =>
+                {
+                    UpdateViewMode();
+                    EnterIfMoved();
+                };
+                _place = Place(model);
             }
             UpdateStatusLine();
         };
@@ -88,17 +93,42 @@ internal sealed partial class BrowserPane : UserControl
         }
     }
 
-    /// <summary>Grid or list as the state says; the keyboard follows to the one shown.</summary>
+    /// <summary>Grid or list as the state says; the keyboard follows to the one shown, which fades in.</summary>
     private void UpdateViewMode()
     {
         var list = Model?.ShowsList == true;
         var roots = Model?.HasRoots == true;
         var changed = ListScroller.IsVisible != (roots && list) || GridScroller.IsVisible != (roots && !list);
+        var wasShown = GridScroller.IsVisible || ListScroller.IsVisible;
         GridScroller.IsVisible = roots && !list;
         ListScroller.IsVisible = roots && list;
+        if (changed && wasShown && roots)
+        {
+            Support.Animate.Appear(list ? ListScroller : GridScroller);
+        }
         if (changed && (TileGrid.IsFocused || FileList.IsFocused))
         {
             Avalonia.Threading.Dispatcher.UIThread.Post(() => FilesView.Focus(), Avalonia.Threading.DispatcherPriority.Input);
+        }
+    }
+
+    private (long? Root, long? Folder, long? Album)? _place;
+
+    private static (long? Root, long? Folder, long? Album) Place(LibraryModel model) =>
+        (model.State.RootId, model.State.FolderId, model.State.AlbumId);
+
+    /// <summary>Another folder or album shows: its files come in from a little below.</summary>
+    private void EnterIfMoved()
+    {
+        if (Model is not { } model || Place(model) is var place && place == _place)
+        {
+            return;
+        }
+        var first = _place is null;
+        _place = place;
+        if (!first && model.HasRoots)
+        {
+            Support.Animate.Appear(model.ShowsList ? ListScroller : GridScroller, dy: Design.JGSpacing.Xs);
         }
     }
 

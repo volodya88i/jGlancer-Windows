@@ -396,6 +396,7 @@ public sealed partial class JGScrubber : Control
         {
             return;
         }
+        SetHover(null);
         e.Pointer.Capture(this);
         e.Handled = true;
         if (EdgeNear(point.Position.X) is { } edge)
@@ -429,6 +430,7 @@ public sealed partial class JGScrubber : Control
         else
         {
             Cursor = EdgeNear(x) is null ? null : new Cursor(StandardCursorType.SizeWestEast);
+            HoverAt(x);
         }
     }
 

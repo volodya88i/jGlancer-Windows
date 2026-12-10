@@ -1,4 +1,3 @@
-using System.Globalization;
 using Avalonia.Controls;
 using JGlancer.Core.Localization;
 using JGlancer.Core.Model;
@@ -147,25 +146,6 @@ internal sealed partial class MediaViewerView
     }
 
     /// <summary>"Track 2 · eng · Commentary · aac 5.1 · file".</summary>
-    private static string TrackTitle(MpvTrack track, int index)
-    {
-        var parts = new List<string> { L.T("Track {0}", (index + 1).ToString(CultureInfo.CurrentCulture)) };
-        if (track.Language is { } language)
-        {
-            parts.Add(language);
-        }
-        if (track.Title is { } title)
-        {
-            parts.Add(title);
-        }
-        if (track.Codec is { } codec)
-        {
-            parts.Add(track.Channels > 2 ? $"{codec} {track.Channels - 1}.1" : codec);
-        }
-        if (track.IsExternal)
-        {
-            parts.Add(L.T("file|subtitle"));
-        }
-        return string.Join(" · ", parts);
-    }
+    private static string TrackTitle(MpvTrack track, int index) =>
+        TrackTitles.Title(index + 1, track.Language, track.Title, track.Codec, track.Channels, track.IsExternal);
 }

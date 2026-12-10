@@ -16,6 +16,7 @@ internal sealed partial class MainWindow
 {
     private NowPlaying? _nowPlaying;
     private Platform.Windows.MediaKeys? _mediaKeys;
+    private MediaSessionLink? _mediaSession;
 
     private void AttachNowPlaying(LibraryModel model)
     {
@@ -29,6 +30,7 @@ internal sealed partial class MainWindow
         {
             _mediaKeys = new Platform.Windows.MediaKeys();
             _mediaKeys.Pressed += key => Avalonia.Threading.Dispatcher.UIThread.Post(() => OnMediaKey(key));
+            _mediaSession = new MediaSessionLink(model.Services);
         }
         TitleBar.DuplicatesRequested += (_, _) => ShowDuplicates();
     }

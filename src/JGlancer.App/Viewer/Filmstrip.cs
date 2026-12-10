@@ -21,9 +21,9 @@ namespace JGlancer.App.Viewer;
 internal sealed class Filmstrip : Control
 {
     private static readonly Typeface TextFace = new(JGFonts.Text);
-private static readonly Geometry PhotoGlyph = Geometry.Parse(JGIconData.Image);
-    private static readonly Geometry VideoGlyph = Geometry.Parse(JGIconData.Film);
-    private static readonly Geometry AudioGlyph = Geometry.Parse(JGIconData.AudioLines);
+private static readonly Geometry PhotoGlyph = Geometry.Parse(JGGlyphs.Image);
+    private static readonly Geometry VideoGlyph = Geometry.Parse(JGGlyphs.Film);
+    private static readonly Geometry AudioGlyph = Geometry.Parse(JGGlyphs.AudioLines);
 
     private static Geometry Glyph(MediaKind kind) => kind switch
     {
@@ -348,7 +348,7 @@ private static readonly Geometry PhotoGlyph = Geometry.Parse(JGIconData.Image);
         var origin = new Point(tile.X + (tile.Width - size) / 2, tile.Y + (tile.Height - size) / 2);
         using (context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(origin.X, origin.Y)))
         {
-            context.DrawGeometry(null, new Pen(brush, 1.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), Glyph(kind));
+            JGIcon.Fill(context, Glyph(kind), brush);
         }
     }
 

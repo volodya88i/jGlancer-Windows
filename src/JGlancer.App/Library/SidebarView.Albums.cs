@@ -267,7 +267,7 @@ internal sealed partial class SidebarView
         {
             _ = LoadCoverAsync(wanted);
         }
-        var glyph = new JGIcon { Data = JGIconData.Layers, Width = JGMetrics.IconSizeSmall, Height = JGMetrics.IconSizeSmall, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        var glyph = new JGIcon { Data = JGGlyphs.Layers, Width = JGMetrics.IconSizeSmall, Height = JGMetrics.IconSizeSmall, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         glyph[!JGIcon.ForegroundProperty] = this.GetResourceObservable(JGColor.TextTertiary.ResourceKey).ToBinding();
         return glyph;
     }

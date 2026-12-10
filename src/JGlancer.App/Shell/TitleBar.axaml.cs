@@ -76,6 +76,7 @@ internal sealed partial class TitleBar : UserControl
             (AddFolderItem, Core.Actions.ShortcutCommand.AddFolder), (NewAlbumItem, Core.Actions.ShortcutCommand.NewAlbum),
             (EditInItem, Core.Actions.ShortcutCommand.EditInPrimaryApp), (GetInfoItem, Core.Actions.ShortcutCommand.GetInfo),
             (ShowInExplorerItem, Core.Actions.ShortcutCommand.ShowInExplorer), (CopyPathItem, Core.Actions.ShortcutCommand.CopyPath),
+            (CopyTextItem, Core.Actions.ShortcutCommand.CopyText),
             (MoveToItem, Core.Actions.ShortcutCommand.MoveTo), (CopyToItem, Core.Actions.ShortcutCommand.CopyTo),
             (RenameItem, Core.Actions.ShortcutCommand.Rename), (TrashItem, Core.Actions.ShortcutCommand.MoveToTrash),
             (ShowPreviewItem, Core.Actions.ShortcutCommand.TogglePreview), (ShowSizeMapItem, Core.Actions.ShortcutCommand.ToggleSizeMap),
@@ -108,6 +109,7 @@ internal sealed partial class TitleBar : UserControl
             (OpenItem, Core.Actions.ActionId.Open), (EditInItem, Core.Actions.ActionId.EditInPrimaryApp),
             (GetInfoItem, Core.Actions.ActionId.GetInfo), (ShowInExplorerItem, Core.Actions.ActionId.ShowInExplorer),
             (CopyPathItem, Core.Actions.ActionId.CopyPath), (CopyItem, Core.Actions.ActionId.Copy),
+            (CopyTextItem, Core.Actions.ActionId.CopyText),
             (MoveToItem, Core.Actions.ActionId.MoveTo), (CopyToItem, Core.Actions.ActionId.CopyTo),
             (RenameItem, Core.Actions.ActionId.Rename), (TrashItem, Core.Actions.ActionId.MoveToTrash),
         ];

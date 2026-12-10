@@ -17,7 +17,7 @@ internal static class DefaultApps
     /// <summary>The texts Explorer shows, in the app's language.</summary>
     public static ExplorerRegistration.Texts Texts => new(
         L.T("Quick Preview in jGlancer"), L.T("Open in jGlancer"), L.T("Fast viewer and player for photos, video and audio"),
-        L.T("Photo"), L.T("Video"), L.T("Audio"));
+        L.T("Photo"), L.T("Video"), L.T("Audio"), L.T("Convert with jGlancer"));
 
     public static bool IsDefault(MediaKind kind) => ExplorerRegistration.IsDefault(kind);
 

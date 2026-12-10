@@ -25,6 +25,51 @@ internal static class ThumbBench
         WicPhotoDecoder.Interpolation = 3;
     }
 
+    /// <summary>
+    /// <c>viewerbench &lt;file|folder&gt; [width height] [n]</c>: up to n photos (read-only) decoded as the photo viewer
+    /// decodes them, to fit the screen, each twice: the first time pays for the codec, the second is the decode alone.
+    /// </summary>
+    public static void Viewer(string target, int width, int height, int count)
+    {
+        var files = Directory.Exists(target)
+            ? Directory.EnumerateFiles(target).Where(f => Core.Scanning.MediaClassifier.Classify(f)?.Kind == Core.Model.MediaKind.Photo).Take(count).ToList()
+            : [target];
+        foreach (var file in files)
+        {
+            var clock = Stopwatch.StartNew();
+            var image = WicPhotoDecoder.DecodeFile(file, width, height);
+            var first = clock.Elapsed.TotalMilliseconds;
+            clock.Restart();
+            WicPhotoDecoder.DecodeFile(file, width, height);
+            var second = clock.Elapsed.TotalMilliseconds;
+            WicPhotoDecoder.ConvertsColor = false;
+            clock.Restart();
+            WicPhotoDecoder.DecodeFile(file, width, height);
+            var plain = clock.Elapsed.TotalMilliseconds;
+            WicPhotoDecoder.ConvertsColor = true;
+            WicPhotoDecoder.Interpolation = 1;
+            clock.Restart();
+            WicPhotoDecoder.DecodeFile(file, width, height);
+            var linear = clock.Elapsed.TotalMilliseconds;
+            WicPhotoDecoder.Interpolation = 3;
+            clock.Restart();
+            WicPhotoDecoder.DecodeFile(file, 64, 64);
+            var tiny = clock.Elapsed.TotalMilliseconds;
+            Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"{first,8:0.0} ms {second,8:0.0} ms  no color {plain,6:0.0}  linear {linear,6:0.0}  64px {tiny,6:0.0}  {image?.Image.Width}x{image?.Image.Height} of {image?.FullWidth}x{image?.FullHeight}  {Path.GetFileName(file)}"));
+        }
+        if (files.Count >= 2)
+        {
+            // The first photo with the second decoding beside it, as the viewer's two slots did.
+            var clock = Stopwatch.StartNew();
+            var beside = Task.Run(() => WicPhotoDecoder.DecodeFile(files[1], width, height));
+            WicPhotoDecoder.DecodeFile(files[0], width, height);
+            var shared = clock.Elapsed.TotalMilliseconds;
+            beside.Wait();
+            Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{shared,8:0.0} ms  {Path.GetFileName(files[0])} with {Path.GetFileName(files[1])} beside it"));
+        }
+    }
+
     /// <summary><c>thumbsizes &lt;files…|folder&gt; [size]</c>: what Windows' thumbnail cache gives for a request of that size.</summary>
     public static void Sizes(string target, int size)
     {

@@ -13,8 +13,13 @@ internal enum LibraryProblem
 {
     None,
     AlreadyInLibrary,
+
+    /// <summary>The folder lies inside a library folder (one that contains library folders is added, W-134).</summary>
     OverlapsLibraryFolder,
     FolderUnavailable,
+
+    /// <summary>A folder's scan left out folders it could not read or names it could not use (W-132).</summary>
+    SomethingSkipped,
 }
 
 /// <summary>Keys the grid offers to Quick Preview first.</summary>
@@ -62,6 +67,8 @@ internal sealed partial class LibraryModel : ObservableObject
     private long _totalBytes;
     private long _selectedBytes;
     private LibraryProblem _problem;
+    private LibraryIndexer.Skipped? _skipped;
+    private string _containingFolder = "";
     private bool _isLoaded;
 
     public LibraryModel(AppServices services, ViewStateStore stateStore)
@@ -74,6 +81,13 @@ internal sealed partial class LibraryModel : ObservableObject
         {
             OnPropertyChanged(nameof(ActivityText));
             TreesChanged?.Invoke(this, EventArgs.Empty);
+        };
+        Indexer.SomethingSkipped += (_, skipped) =>
+        {
+            _skipped = skipped;
+            // Set again when it already shows, so a later folder's places replace the earlier one's.
+            Problem = LibraryProblem.None;
+            Problem = LibraryProblem.SomethingSkipped;
         };
         State = stateStore.Load();
         _pendingRestore = State;
@@ -147,6 +161,7 @@ internal sealed partial class LibraryModel : ObservableObject
             if (SetProperty(ref _problem, value))
             {
                 OnPropertyChanged(nameof(ProblemText));
+                OnPropertyChanged(nameof(ProblemDetail));
             }
         }
     }
@@ -259,10 +274,45 @@ internal sealed partial class LibraryModel : ObservableObject
     public string ProblemText => Problem switch
     {
         LibraryProblem.AlreadyInLibrary => L.T("This folder is already in the library."),
-        LibraryProblem.OverlapsLibraryFolder => L.T("This folder is inside a library folder or contains one."),
+        LibraryProblem.OverlapsLibraryFolder => L.T("This folder is already in the library, inside “{0}”.", _containingFolder),
         LibraryProblem.FolderUnavailable => L.T("The folder is not available."),
+        LibraryProblem.SomethingSkipped when _skipped is { } skipped => SkippedText(skipped),
         _ => "",
     };
+
+    /// <summary>More about the problem, for its tooltip: the places a scan left out. Null when there is nothing more.</summary>
+    public string? ProblemDetail
+    {
+        get
+        {
+            if (Problem != LibraryProblem.SomethingSkipped || _skipped is not { } skipped)
+            {
+                return null;
+            }
+            var lines = skipped.Places.Select(place => Shown(skipped, place)).ToList();
+            if (skipped.Count > skipped.Places.Count)
+            {
+                lines.Add(L.T("…and {0} more", skipped.Count - skipped.Places.Count));
+            }
+            lines.Add("");
+            lines.Add(L.T("jGlancer has no access to them, or their names cannot be used. Explorer can ask for access or rename them; jGlancer reads them again when it starts."));
+            return string.Join(Environment.NewLine, lines);
+        }
+    }
+
+    /// <summary>"Couldn't read “Client A\Card 2” and 3 more in “Footage”".</summary>
+    private static string SkippedText(LibraryIndexer.Skipped skipped)
+    {
+        var root = Core.Store.LibraryPaths.RootName(skipped.Root.Path);
+        var first = skipped.Places.Count > 0 ? Shown(skipped, skipped.Places[0]) : root;
+        return skipped.Count == 1
+            ? L.T("Couldn't read “{0}” in “{1}”", first, root)
+            : L.T("Couldn't read “{0}” and {1} more in “{2}”", first, skipped.Count - 1, root);
+    }
+
+    /// <summary>A place inside a library folder as Windows writes paths (the folder's name for the folder itself).</summary>
+    private static string Shown(LibraryIndexer.Skipped skipped, string relativePath) =>
+        relativePath.Length == 0 ? Core.Store.LibraryPaths.RootName(skipped.Root.Path) : relativePath.Replace('/', '\\');
 
     // MARK: Startup
 
@@ -394,8 +444,9 @@ internal sealed partial class LibraryModel : ObservableObject
                 {
                     continue;
                 }
-                // It shows in the sidebar, and opens, once its first scan ended (a progress card meanwhile).
-                await Services.Scanner.RegisterRootAsync(path);
+                // It shows in the sidebar, and opens, once its first scan ended (a progress card meanwhile). Library folders
+                // inside it become part of it and leave the sidebar meanwhile, their files kept with flags and albums (W-134).
+                await Services.Scanner.RegisterRootAsync(path, absorbContained: true);
             }
             catch (RootAlreadyExistsException)
             {
@@ -404,8 +455,10 @@ internal sealed partial class LibraryModel : ObservableObject
                     Problem = LibraryProblem.AlreadyInLibrary;
                 }
             }
-            catch (RootOverlapsException)
+            catch (RootOverlapsException error)
             {
+                _containingFolder = Core.Store.LibraryPaths.RootName(error.Existing);
+                Problem = LibraryProblem.None;
                 Problem = LibraryProblem.OverlapsLibraryFolder;
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
@@ -650,6 +703,12 @@ internal sealed partial class LibraryModel : ObservableObject
     // MARK: Lookup
 
     public Folder? Folder(long id) => _trees.Values.Select(tree => tree.Find(id)?.Folder).FirstOrDefault(f => f is not null);
+
+    /// <summary>Where a library folder is on disk; null when it is unknown or its root is offline.</summary>
+    public string? FolderOnDisk(long id) =>
+        Folder(id) is { } folder && Roots.FirstOrDefault(r => r.Id == folder.RootId) is { } root && !Indexer.OfflineRoots.Contains(root.Id)
+            ? Core.Store.LibraryPaths.Absolute(root.Path, folder.RelativePath)
+            : null;
 
     /// <summary>Folders from the root down to <paramref name="id"/>, for the breadcrumb.</summary>
     public IReadOnlyList<Folder> PathTo(long id) =>

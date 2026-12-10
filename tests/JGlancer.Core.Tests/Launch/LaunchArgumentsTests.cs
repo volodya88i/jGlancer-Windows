@@ -31,4 +31,16 @@ public sealed class LaunchArgumentsTests
         Assert.True(back.Background);
         Assert.True(LaunchArguments.Deserialize("").IsEmpty);
     }
+
+    [Fact]
+    public void FilesToConvertAreToldAndHandedOn()
+    {
+        var launch = LaunchArguments.Parse(["--convert", @"C:\Фото\a.heic", "--convert", @"""C:\b c\song.flac"""], Values);
+        Assert.Equal([@"C:\Фото\a.heic", @"C:\b c\song.flac"], launch.Convert);
+        Assert.Empty(launch.Paths);
+        Assert.False(launch.IsEmpty);
+        var back = LaunchArguments.Deserialize(launch.Serialize());
+        Assert.Equal(launch.Convert, back.Convert);
+        Assert.Empty(back.Paths);
+    }
 }

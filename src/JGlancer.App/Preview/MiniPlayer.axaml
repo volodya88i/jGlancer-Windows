@@ -25,7 +25,7 @@
               Background="{DynamicResource JG.bg.raised}" HorizontalAlignment="Center"
               Width="{x:Static d:JGMetrics.MiniCoverSide}" Height="{x:Static d:JGMetrics.MiniCoverSide}">
         <Panel>
-          <d:JGIcon Name="CoverGlyph" Data="{x:Static d:JGIconData.AudioLines}" HorizontalAlignment="Center" VerticalAlignment="Center"
+          <d:JGIcon Name="CoverGlyph" Data="{x:Static d:JGGlyphs.AudioLines}" HorizontalAlignment="Center" VerticalAlignment="Center"
                     Width="{x:Static d:JGMetrics.TileGlyphSize}" Height="{x:Static d:JGMetrics.TileGlyphSize}"
                     Foreground="{DynamicResource JG.text.tertiary}" IsVisible="False" />
           <l:SafeImage Name="CoverImage" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
@@ -54,7 +54,7 @@
     <Grid Name="Controls" Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
       <StackPanel Orientation="Horizontal" Spacing="{x:Static d:JGSpacing.Xxs}">
         <Button Name="PlayButton" Classes="viewer">
-          <d:JGIcon Name="PlayGlyph" IsFilled="True" Data="{x:Static d:JGCustomIcons.PlayFilled}" />
+          <d:JGIcon Name="PlayGlyph" Data="{x:Static d:JGGlyphs.Play}" />
         </Button>
         <TextBlock Name="TimeText" Classes="mono besideIcons" Foreground="{DynamicResource JG.text.secondary}"
                    VerticalAlignment="Center" Margin="{x:Static d:JGInsets.PlayerTime}" />
@@ -64,13 +64,13 @@
           <TextBlock Name="SpeedText" Classes="mono besideIcons" Foreground="{DynamicResource JG.text.secondary}" />
         </Button>
         <Button Name="MuteButton" Classes="viewer" IsVisible="False">
-          <d:JGIcon Name="MuteGlyph" IsFilled="True" Data="{x:Static d:JGSolidIcons.Volume}" />
+          <d:JGIcon Name="MuteGlyph" Data="{x:Static d:JGGlyphs.Volume}" />
         </Button>
         <d:JGSlider Name="VolumeSlider" Width="{x:Static d:JGMetrics.VolumeSliderWidth}" Minimum="0" Maximum="100"
                          SmallChange="10" VerticalAlignment="Center" IsVisible="False"
                          AutomationProperties.Name="{l:T 'Volume'}" />
         <Button Name="FullScreenButton" Classes="viewer" IsVisible="False">
-          <d:JGIcon Name="FullScreenGlyph" IsFilled="True" Data="{x:Static d:JGSolidIcons.FullScreen}" />
+          <d:JGIcon Name="FullScreenGlyph" Data="{x:Static d:JGGlyphs.FullScreen}" />
         </Button>
       </StackPanel>
     </Grid>

@@ -4,7 +4,7 @@ namespace JGlancer.Core.Scanning;
 
 /// <summary>
 /// The files a viewer pages through for a file opened from outside the library (macOS D-63, D-65): the media files of
-/// its folder of the same kind, shallow, in natural name order; hidden and system files left out, as Explorer shows.
+/// its folder of the same kind, shallow, in natural name order; hidden files left out, as Explorer shows (W-132).
 /// </summary>
 public static class FolderSiblings
 {
@@ -20,7 +20,7 @@ public static class FolderSiblings
             {
                 names = Directory.EnumerateFiles(folder, "*", new EnumerationOptions
                 {
-                    AttributesToSkip = FileAttributes.Hidden | FileAttributes.System,
+                    AttributesToSkip = FileAttributes.Hidden,
                     IgnoreInaccessible = true,
                 }).Select(path => Path.GetFileName(path)).ToList();
             }

@@ -110,6 +110,12 @@ public sealed record AppSettings
     /// <summary>2 stems at High Quality (Mel-Band RoFormer) rather than Standard (the 4-stem Demucs), remembered (MAC-056).</summary>
     public bool StemHighQuality { get; set; }
 
+    /// <summary>Export Audio…'s format, remembered (W-121).</summary>
+    public Playback.AudioExportFormat AudioExportFormat { get; set; } = Playback.AudioExportFormat.M4a;
+
+    /// <summary>Convert…'s formats, qualities and sizes, remembered (W-125).</summary>
+    public Conversion.ConvertChoice Convert { get; set; } = new();
+
     /// <summary>The video player shows HDR through mpv's own window (W-87).</summary>
     public bool HdrVideo { get; set; }
 

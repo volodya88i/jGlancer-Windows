@@ -25,7 +25,7 @@ internal unsafe partial interface IPropertyStore
     int GetValue(PropertyKey* key, PropVariant* value);
 }
 
-/// <summary>wincodec.h IWICImagingFactory, up to CreateColorTransformer.</summary>
+/// <summary>wincodec.h IWICImagingFactory, up to CreateQueryWriterFromReader.</summary>
 [GeneratedComInterface]
 [Guid("ec5ec8a9-c395-4314-9c77-54d7a935ff70")]
 [SupportedOSPlatform("windows")]
@@ -74,6 +74,40 @@ internal unsafe partial interface IWICImagingFactory
 
     [PreserveSig]
     int CreateColorTransformer(nint* transformer);
+
+    [PreserveSig]
+    int CreateBitmap(uint width, uint height, Guid* pixelFormat, int option, nint* bitmap);
+
+    [PreserveSig]
+    int CreateBitmapFromSource(nint source, int option, nint* bitmap);
+
+    [PreserveSig]
+    int CreateBitmapFromSourceRect(nint source, uint x, uint y, uint width, uint height, nint* bitmap);
+
+    [PreserveSig]
+    int CreateBitmapFromMemory(uint width, uint height, Guid* pixelFormat, uint stride, uint bufferSize, byte* buffer, nint* bitmap);
+
+    [PreserveSig]
+    int CreateBitmapFromHBITMAP(nint bitmap, nint palette, int options, nint* result);
+
+    [PreserveSig]
+    int CreateBitmapFromHICON(nint icon, nint* bitmap);
+
+    [PreserveSig]
+    int CreateComponentEnumerator(uint componentTypes, uint options, nint* enumerator);
+
+    [PreserveSig]
+    int CreateFastMetadataEncoderFromDecoder(nint decoder, nint* encoder);
+
+    [PreserveSig]
+    int CreateFastMetadataEncoderFromFrameDecode(nint frame, nint* encoder);
+
+    [PreserveSig]
+    int CreateQueryWriter(Guid* metadataFormat, Guid* vendor, nint* writer);
+
+    /// <summary>A query writer filled with what <paramref name="reader"/> holds (metadata copied between formats).</summary>
+    [PreserveSig]
+    int CreateQueryWriterFromReader(nint reader, Guid* vendor, nint* writer);
 }
 
 /// <summary>wincodec.h IWICColorContext: an embedded ICC profile or an EXIF color space.</summary>

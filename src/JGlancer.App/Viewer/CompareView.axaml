@@ -12,16 +12,16 @@
       <v:ViewerTopBar.Trailing>
         <StackPanel Orientation="Horizontal" Spacing="{x:Static d:JGSpacing.Xxs}">
           <Button Name="LinkButton" Classes="viewer on">
-            <d:JGIcon Data="{x:Static d:JGCustomIcons.Link}" />
+            <d:JGIcon Data="{x:Static d:JGGlyphs.Link}" />
           </Button>
           <Button Name="SwapButton" Classes="viewer">
-            <d:JGIcon Data="{x:Static d:JGCustomIcons.Swap}" />
+            <d:JGIcon Data="{x:Static d:JGGlyphs.Swap}" />
           </Button>
           <Button Name="FitButton" Classes="viewer" ToolTip.Tip="{l:T 'Fit'}" AutomationProperties.Name="{l:T 'Fit'}">
-            <d:JGIcon IsFilled="True" Data="{x:Static d:JGSolidIcons.FullScreenExit}" />
+            <d:JGIcon Data="{x:Static d:JGGlyphs.FullScreenExit}" />
           </Button>
           <Button Name="ActualSizeButton" Classes="viewer" ToolTip.Tip="{l:T 'Actual Size'}" AutomationProperties.Name="{l:T 'Actual Size'}">
-            <d:JGIcon Data="{x:Static d:JGIconData.ZoomIn}" />
+            <d:JGIcon Data="{x:Static d:JGGlyphs.ZoomIn}" />
           </Button>
         </StackPanel>
       </v:ViewerTopBar.Trailing>

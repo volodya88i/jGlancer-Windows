@@ -68,7 +68,7 @@
                 Background="{DynamicResource JG.bg.raised}" HorizontalAlignment="Center"
                 Width="{x:Static d:JGMetrics.CoverArtSide}" Height="{x:Static d:JGMetrics.CoverArtSide}">
           <Panel>
-            <d:JGIcon Name="NeighborGlyph" Data="{x:Static d:JGIconData.AudioLines}" HorizontalAlignment="Center" VerticalAlignment="Center"
+            <d:JGIcon Name="NeighborGlyph" Data="{x:Static d:JGGlyphs.AudioLines}" HorizontalAlignment="Center" VerticalAlignment="Center"
                       Width="{x:Static d:JGMetrics.CoverGlyphSize}" Height="{x:Static d:JGMetrics.CoverGlyphSize}"
                       Foreground="{DynamicResource JG.text.tertiary}" />
             <l:SafeImage Name="NeighborCover" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
@@ -95,7 +95,7 @@
                 Background="{DynamicResource JG.bg.raised}" HorizontalAlignment="Center"
                 Width="{x:Static d:JGMetrics.CoverArtSide}" Height="{x:Static d:JGMetrics.CoverArtSide}">
           <Panel>
-            <d:JGIcon Name="CoverGlyph" Data="{x:Static d:JGIconData.AudioLines}" HorizontalAlignment="Center" VerticalAlignment="Center"
+            <d:JGIcon Name="CoverGlyph" Data="{x:Static d:JGGlyphs.AudioLines}" HorizontalAlignment="Center" VerticalAlignment="Center"
                       Width="{x:Static d:JGMetrics.CoverGlyphSize}" Height="{x:Static d:JGMetrics.CoverGlyphSize}"
                       Foreground="{DynamicResource JG.text.tertiary}" IsVisible="False" />
             <l:SafeImage Name="CoverImage" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
@@ -115,7 +115,7 @@
       <!-- The filmstrip above the controls floats over the picture; by its chevron or automatic (FilmstripRevealer). -->
       <StackPanel Name="FilmstripArea" Grid.Row="1" VerticalAlignment="Bottom">
         <Button Name="FilmstripToggle" Classes="filmstripToggle" HorizontalAlignment="Center" IsVisible="False">
-          <d:JGIcon Name="FilmstripToggleGlyph" Data="{x:Static d:JGIconData.ChevronDown}"
+          <d:JGIcon Name="FilmstripToggleGlyph" Data="{x:Static d:JGGlyphs.ChevronDown}"
                     Width="{x:Static d:JGMetrics.IconSizeSmall}" Height="{x:Static d:JGMetrics.IconSizeSmall}" />
         </Button>
         <Border Name="FilmstripPanel" BorderBrush="{DynamicResource JG.line.hair}" BorderThickness="0,1,0,0"
@@ -138,13 +138,13 @@
           <Grid ColumnDefinitions="Auto,*,Auto">
             <StackPanel Orientation="Horizontal" Spacing="{x:Static d:JGSpacing.Xxs}">
               <Button Name="PreviousButton" Classes="viewer" ToolTip.Tip="{l:T 'Previous'}" AutomationProperties.Name="{l:T 'Previous'}">
-                <d:JGIcon IsFilled="True" Data="{x:Static d:JGCustomIcons.PreviousFilled}" />
+                <d:JGIcon Data="{x:Static d:JGGlyphs.Previous}" />
               </Button>
               <Button Name="PlayButton" Classes="viewer">
-                <d:JGIcon Name="PlayGlyph" IsFilled="True" Data="{x:Static d:JGCustomIcons.PlayFilled}" />
+                <d:JGIcon Name="PlayGlyph" Data="{x:Static d:JGGlyphs.Play}" />
               </Button>
               <Button Name="NextButton" Classes="viewer" ToolTip.Tip="{l:T 'Next'}" AutomationProperties.Name="{l:T 'Next'}">
-                <d:JGIcon IsFilled="True" Data="{x:Static d:JGCustomIcons.NextFilled}" />
+                <d:JGIcon Data="{x:Static d:JGGlyphs.Next}" />
               </Button>
               <TextBlock Name="TimeText" Classes="mono besideIcons" Foreground="{DynamicResource JG.text.secondary}"
                          VerticalAlignment="Center" Margin="{x:Static d:JGInsets.PlayerTime}" />
@@ -155,30 +155,30 @@
                          Margin="{x:Static d:JGInsets.PlayerTime}" IsVisible="False" />
               <Button Name="FadesButton" Classes="viewer" IsVisible="False"
                       ToolTip.Tip="{l:T 'Fade the Ends'}" AutomationProperties.Name="{l:T 'Fade the Ends'}">
-                <d:JGIcon IsFilled="True" Data="{x:Static d:JGSolidIcons.Fades}" />
+                <d:JGIcon Data="{x:Static d:JGGlyphs.Fades}" />
               </Button>
               <Button Name="ExportButton" Classes="viewer">
-                <d:JGIcon Name="ExportGlyph" Data="{x:Static d:JGCustomIcons.Export}" StrokeWidth="{x:Static d:JGCustomIcons.ExportStroke}" />
+                <d:JGIcon Name="ExportGlyph" Data="{x:Static d:JGGlyphs.Export}" />
               </Button>
               <!-- Video: the current frame as a PNG next to the video (P), or on the clipboard (Shift+P, right click). -->
               <Button Name="FrameButton" Classes="viewer" IsVisible="False" AutomationProperties.Name="{l:T 'Save Frame'}">
-                <d:JGIcon IsFilled="True" Data="{x:Static d:JGSolidIcons.Frame}" />
+                <d:JGIcon Data="{x:Static d:JGGlyphs.Frame}" />
               </Button>
               <!-- Video: its audio tracks (two or more; one, or several together) and subtitles (W-88). -->
               <Button Name="AudioTracksButton" Classes="viewer" IsVisible="False"
                       ToolTip.Tip="{l:T 'Audio Tracks'}" AutomationProperties.Name="{l:T 'Audio Tracks'}">
-                <d:JGIcon IsFilled="True" Data="{x:Static d:JGSolidIcons.AudioTracks}" />
+                <d:JGIcon Data="{x:Static d:JGGlyphs.AudioTracks}" />
               </Button>
               <Button Name="SubtitlesButton" Classes="viewer" IsVisible="False"
                       ToolTip.Tip="{l:T 'Subtitles'}" AutomationProperties.Name="{l:T 'Subtitles'}">
-                <d:JGIcon IsFilled="True" Data="{x:Static d:JGSolidIcons.Subtitles}" />
+                <d:JGIcon Data="{x:Static d:JGGlyphs.Subtitles}" />
               </Button>
               <!-- Video: HDR through mpv's own window (W-87), on or off, remembered. -->
               <Button Name="HdrButton" Classes="viewer" IsVisible="False">
                 <TextBlock Text="HDR" Classes="mono" VerticalAlignment="Center" />
               </Button>
               <Button Name="SegmentButton" Classes="viewer" AutomationProperties.Name="{l:T 'Select a Segment'}">
-                <d:JGIcon IsFilled="True" Data="{x:Static d:JGSolidIcons.Segment}" />
+                <d:JGIcon Data="{x:Static d:JGGlyphs.Segment}" />
               </Button>
               <Button Name="MusicButton" Classes="tertiary" IsVisible="False" ToolTip.Tip="{l:T 'Key and Tempo'}" AutomationProperties.Name="{l:T 'Key and Tempo'}">
                 <!-- As wide as the widest label, so the button and its panel stay put as values change (MAC-020). -->
@@ -194,18 +194,18 @@
                 </Panel>
               </Button>
               <Button Name="MuteButton" Classes="viewer">
-                <d:JGIcon Name="MuteGlyph" IsFilled="True" Data="{x:Static d:JGSolidIcons.Volume}" />
+                <d:JGIcon Name="MuteGlyph" Data="{x:Static d:JGGlyphs.Volume}" />
               </Button>
               <d:JGSlider Name="VolumeSlider" Width="{x:Static d:JGMetrics.VolumeSliderWidth}" Minimum="0" Maximum="100"
                                SmallChange="10" VerticalAlignment="Center" AutomationProperties.Name="{l:T 'Volume'}" />
               <Button Name="LoopButton" Classes="viewer" ToolTip.Tip="{l:T 'Loop'}" AutomationProperties.Name="{l:T 'Loop'}">
-                <d:JGIcon IsFilled="True" Data="{x:Static d:JGSolidIcons.Loop}" />
+                <d:JGIcon Data="{x:Static d:JGGlyphs.Loop}" />
               </Button>
               <Button Name="PlayNextButton" Classes="viewer" ToolTip.Tip="{l:T 'Play Next'}" AutomationProperties.Name="{l:T 'Play Next'}">
-                <d:JGIcon IsFilled="True" Data="{x:Static d:JGSolidIcons.PlayNext}" />
+                <d:JGIcon Data="{x:Static d:JGGlyphs.PlayNext}" />
               </Button>
               <Button Name="FullScreenButton" Classes="viewer">
-                <d:JGIcon Name="FullScreenGlyph" IsFilled="True" Data="{x:Static d:JGSolidIcons.FullScreen}" />
+                <d:JGIcon Name="FullScreenGlyph" Data="{x:Static d:JGGlyphs.FullScreen}" />
               </Button>
             </StackPanel>
           </Grid>

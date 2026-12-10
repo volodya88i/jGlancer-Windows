@@ -131,6 +131,7 @@ public sealed unsafe class MpvPlayer : IDisposable
         yield return ("sub-auto", "fuzzy");
         // No looking through the folder for a cover: the app has its own, and big folders slow every file's opening.
         yield return ("cover-art-auto", "no");
+        yield return ("af", FadeIn);
         if (video is null)
         {
             yield break;
@@ -162,6 +163,7 @@ public sealed unsafe class MpvPlayer : IDisposable
         // Queued, not waited for: mpv's core may be closing the last file and its decoder, which must not hold up the
         // caller's (UI) thread; mpv runs these in order (W-100).
         CommandAsync("set", "pause", paused ? "yes" : "no");
+        AnchorFade(Math.Max(0, start));
         if (start > 0)
         {
             // loadfile <url> <flags> <index> <options>; index -1: no playlist position (mpv 0.38+).
@@ -185,12 +187,18 @@ public sealed unsafe class MpvPlayer : IDisposable
     public void SetPaused(bool paused) => CommandAsync("set", "pause", paused ? "yes" : "no");
 
     /// <summary>Jumps to <paramref name="seconds"/>; <paramref name="exact"/> to the frame, else the nearest keyframe (scrubbing).</summary>
-    public void Seek(double seconds, bool exact) =>
+    public void Seek(double seconds, bool exact)
+    {
+        // A keyframe seek plays from where it lands, before the target: the fade from the chain's start covers it.
+        AnchorFade(exact ? Math.Max(0, seconds) : 0);
         CommandAsync("seek", Invariant(Math.Max(0, seconds)), exact ? "absolute+exact" : "absolute+keyframes");
+    }
 
     /// <summary>One video frame forward or back (pauses).</summary>
     public void Step(int frames)
     {
+        // A step back plays on from before the last target.
+        AnchorFade(0);
         for (var i = 0; i < Math.Abs(frames); i++)
         {
             Command(frames > 0 ? "frame-step" : "frame-back-step");
@@ -313,8 +321,44 @@ public sealed unsafe class MpvPlayer : IDisposable
     /// <summary>Keeps the pitch at speeds other than 1× (on), or plays like tape (off).</summary>
     public void SetPitchCorrection(bool on) => SetFlag("audio-pitch-correction", on);
 
-    /// <summary>mpv's audio filters (<c>af</c>), or none for an empty string.</summary>
-    public void SetAudioFilters(string filters) => MpvNative.SetPropertyString(_handle, "af", filters);
+    /// <summary>
+    /// A 15 ms fade-in wherever the sound starts, so a song never starts at full level in mid-wave, which clicks. It
+    /// counts samples from the filter chain's start, which mpv builds anew for every file and after a seek, and (the
+    /// lower of the two) it rises from <paramref name="seconds"/> into the file: a file opened in its middle (a video's surface taken over,
+    /// the mini player going on from the viewer) or an exact seek decodes from a little earlier and drops what lies
+    /// before the target only after the filters, so the fade must start at the target itself (W-129; measured on a
+    /// steady tone, the first sample was at two thirds of its level without it). First in the chain, so a speed filter
+    /// after it stretches the faded sound.
+    /// </summary>
+    public static string FadeInFrom(double seconds) =>
+        "@jgfadein:lavfi=[aeval=exprs='val(ch)*min(min(1,n/(s*0.015)),max(0,(t-" + Invariant(Math.Max(0, seconds)) + ")/0.015))':c=same]";
+
+    /// <summary>The fade-in from the file's start.</summary>
+    public static string FadeIn { get; } = FadeInFrom(0);
+
+    private double _fadeFrom;
+    private string _audioFilters = "";
+
+    /// <summary>mpv's audio filters (<c>af</c>) after the fade-in, or the fade-in alone for an empty string.</summary>
+    public void SetAudioFilters(string filters)
+    {
+        ArgumentNullException.ThrowIfNull(filters);
+        _audioFilters = filters;
+        MpvNative.SetPropertyString(_handle, "af", AudioFilters());
+    }
+
+    private string AudioFilters() => _audioFilters.Length == 0 ? FadeInFrom(_fadeFrom) : FadeInFrom(_fadeFrom) + "," + _audioFilters;
+
+    /// <summary>The fade rises from <paramref name="seconds"/> into the file; queued before the load or seek it belongs to.</summary>
+    private void AnchorFade(double seconds)
+    {
+        if (_fadeFrom.Equals(seconds))
+        {
+            return;
+        }
+        _fadeFrom = seconds;
+        CommandAsync("set", "af", AudioFilters());
+    }
 
     public double? Position => GetDouble("time-pos");
 

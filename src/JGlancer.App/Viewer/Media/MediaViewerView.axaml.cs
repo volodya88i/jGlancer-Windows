@@ -34,11 +34,13 @@ internal sealed partial class MediaViewerView : UserControl
     private bool _updatingVolume;
     private long _shownSecond = -1;
     private Point? _lastPointer;
+    private readonly ScrubFramePreview _framePreview;
 
     public MediaViewerView()
     {
         InitializeComponent();
         FailedText.Text = L.T("Can't play this file.");
+        _framePreview = new ScrubFramePreview(Scrubber, Root);
         _chromeTimer = new DispatcherTimer(TimeSpan.FromSeconds(JGMetrics.HudIdleSeconds), DispatcherPriority.Normal, (_, _) => HideChrome());
         _chromeTimer.Stop();
         _filmstrip = new FilmstripRevealer(FilmstripToggle, FilmstripToggleGlyph, FilmstripPanel, Strip);
@@ -236,7 +238,7 @@ internal sealed partial class MediaViewerView : UserControl
                     ControlsBlur.IsVisible = false;
                     ApplyWaveformStyle();
                 }
-                FailedGlyph.Data = model.Kind == MediaKind.Video ? JGIconData.Film : JGIconData.AudioLines;
+                FailedGlyph.Data = model.Kind == MediaKind.Video ? JGGlyphs.Film : JGGlyphs.AudioLines;
                 FullScreenButton.IsVisible = model.Kind == MediaKind.Video;
                 FrameButton.IsVisible = model.Kind == MediaKind.Video;
                 UpdateHdrButton();
@@ -392,10 +394,11 @@ internal sealed partial class MediaViewerView : UserControl
         Scrubber.Duration = playback.Duration ?? 0;
         Scrubber.Time = playback.CurrentTime;
         Scrubber.PlaybackRate = playback.MovingRate;
+        _framePreview.Path = model.Kind == MediaKind.Video && !model.IsFailed ? model.Current?.Path : null;
         UpdateTime();
         FailedMessage.IsVisible = model.IsFailed;
         PlayButton.IsEnabled = !model.IsFailed;
-        PlayGlyph.Data = playback.IsPlaying ? JGCustomIcons.PauseFilled : JGCustomIcons.PlayFilled;
+        PlayGlyph.Data = playback.IsPlaying ? JGGlyphs.Pause : JGGlyphs.Play;
         var playLabel = L.T(playback.IsPlaying ? "Pause" : "Play");
         ToolTip.SetTip(PlayButton, playLabel);
         Avalonia.Automation.AutomationProperties.SetName(PlayButton, playLabel);
@@ -404,7 +407,7 @@ internal sealed partial class MediaViewerView : UserControl
         OnAnalysisChanged(this, EventArgs.Empty);
         UpdateExportButton(model);
         var muted = playback.IsMuted || playback.Volume <= 0;
-        MuteGlyph.Data = muted ? JGSolidIcons.VolumeOff : JGSolidIcons.Volume;
+        MuteGlyph.Data = muted ? JGGlyphs.VolumeOff : JGGlyphs.Volume;
         var muteLabel = $"{L.T(playback.IsMuted ? "Unmute" : "Mute")} (M)";
         ToolTip.SetTip(MuteButton, muteLabel);
         Avalonia.Automation.AutomationProperties.SetName(MuteButton, muteLabel);
@@ -414,7 +417,7 @@ internal sealed partial class MediaViewerView : UserControl
         LoopButton.Classes.Set("on", playback.Loops);
         PlayNextButton.Classes.Set("on", playback.AutoAdvance);
         UpdateSegmentControls();
-        FullScreenGlyph.Data = _isFullScreen ? JGSolidIcons.FullScreenExit : JGSolidIcons.FullScreen;
+        FullScreenGlyph.Data = _isFullScreen ? JGGlyphs.FullScreenExit : JGGlyphs.FullScreen;
         var fullScreenLabel = L.T(_isFullScreen ? "Exit Full Screen" : "Full Screen");
         ToolTip.SetTip(FullScreenButton, fullScreenLabel);
         Avalonia.Automation.AutomationProperties.SetName(FullScreenButton, fullScreenLabel);
@@ -926,15 +929,53 @@ internal sealed partial class MediaViewerView : UserControl
         {
             return;
         }
-        if (file is null || TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage
-            || await storage.TryGetFileFromPathAsync(new Uri(file)) is not { } item)
+        if (file is null || _model is not { ExportRequest: { } request } model
+            || await KeptCopyAsync(model, request, file) is not { } kept
+            || TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage
+            || await storage.TryGetFileFromPathAsync(new Uri(kept)) is not { } item)
         {
             return;
         }
         var data = new DataTransfer();
         data.Add(DataTransferItem.CreateFile(item));
-        // Copy only: a drop on Explorer must not move the file out of our folder while it is in use.
-        await DragDrop.DoDragDropAsync(press, data, DragDropEffects.Copy);
+        // Copy or link, never move (MAC-057): the next drag of this render carries the same kept file, which an editor
+        // may already use, so Explorer copies it rather than taking it out of Dragged Segments.
+        await DragDrop.DoDragDropAsync(press, data, DragDropEffects.Copy | DragDropEffects.Link);
+    }
+
+    private (SegmentExportRequest Request, string Path)? _kept;
+
+    /// <summary>
+    /// The render's lasting copy for a drag (MAC-057): DaVinci Resolve and other editors use a dropped file where it
+    /// lies, so it cannot stay in the temporary folder, removed a minute after the viewer closes. Made once per render
+    /// (again if it has gone) in Dragged Segments ▸ "yyyy-MM-dd HH-mm-ss" ▸ the segment's name; never removed by the app.
+    /// </summary>
+    private async Task<string?> KeptCopyAsync(MediaViewerModel model, SegmentExportRequest request, string rendered)
+    {
+        if (_kept is { } kept && kept.Request == request && File.Exists(kept.Path))
+        {
+            return kept.Path;
+        }
+        var root = model.DraggedSegments;
+        try
+        {
+            var path = await Task.Run(() =>
+            {
+                var folder = Segments.Vacant(Path.Combine(root, DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture)),
+                    Directory.Exists);
+                Directory.CreateDirectory(folder);
+                var copy = Path.Combine(folder, Path.GetFileName(rendered));
+                File.Copy(rendered, copy);
+                return copy;
+            });
+            _kept = (request, path);
+            return path;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            System.Diagnostics.Trace.TraceWarning($"Keeping the dragged segment failed: {error}");
+            return null;
+        }
     }
 
     private async void OnExportReleased(object? sender, PointerReleasedEventArgs e)

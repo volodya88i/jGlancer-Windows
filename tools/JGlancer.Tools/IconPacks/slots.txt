@@ -1,0 +1,110 @@
+# Every icon the app draws (W-122), and the icon of each pack that takes its place.
+# Slot | group | what it shows | Material Symbols (sharp) | Carbon (32 px) | the app's source
+# The app's source: material = @material-symbols/svg-500@0.50.0 sharp/<name>-fill.svg (or <name>.svg when there is no
+# fill), carbon = @carbon/icons@11.93.0 svg/32/<name>.svg (both Apache-2.0, on cdn.jsdelivr.net). The chosen file of each
+# slot is kept in app/<Slot>.svg; `dotnet run --project tools/JGlancer.Tools -- iconpack write` makes JGGlyphs.g.cs from
+# them, `… iconpack preview <title=folder=column>… <out.png>` draws packs side by side.
+X | Interface | Close, remove | close | close | material
+Check | Interface | Done, chosen | check | checkmark | material
+Plus | Interface | Add | add | add | material
+Search | Interface | Search | search | search | material
+Info | Interface | Get Info | info | information | material
+AlertCircle | Interface | A problem | error | warning--alt | material
+Trash | Interface | The Recycle Bin | delete | trash-can | material
+Star | Interface | A flag's star, favourite | star | star | material
+ChevronRight | Interface | Folded, next | chevron_right | chevron--right | material
+ChevronDown | Interface | Unfolded | keyboard_arrow_down | chevron--down | material
+ChevronLeft | Interface | Back | chevron_left | chevron--left | material
+ChevronUp | Interface | Up | keyboard_arrow_up | chevron--up | material
+ArrowUp | Interface | Ascending | arrow_upward | arrow--up | material
+ArrowDown | Interface | Descending | arrow_downward | arrow--down | material
+RotateCcw | Interface | Rotate left | rotate_90_degrees_ccw | rotate--counterclockwise | material
+RotateCw | Interface | Rotate right | rotate_90_degrees_cw | rotate--clockwise | material
+ZoomIn | Interface | Zoom in | zoom_in | zoom--in | material
+TextScan | Interface | The text on a photo (W-128) | document_scanner | scan | material
+SquareArrowOutUpRight | Interface | Open outside | open_in_new | launch | material
+PanelBottom | Interface | Panel under the files | bottom_panel_open | open-panel--bottom | material
+PanelRight | Interface | Panel right of the files | right_panel_open | open-panel--right | material
+PanelLeft | Interface | The sidebar | left_panel_open | open-panel--left | material
+ViewGrid | Interface | Grid view | grid_view | grid | material
+ViewList | Interface | List view | view_list | list | material
+Export | Interface | Drag out to export | file_export | export | material
+Cloud | Interface | Kept in the cloud | cloud | cloud | material
+CloudDownload | Interface | Open to download | cloud_download | cloud--download | material
+Pin | Interface | A pinned folder | keep | pin | material
+Link | Interface | Linked zoom and pan | link | link | material
+Swap | Interface | Swap the sides | swap_horiz | arrows--horizontal | material
+Stack | Interface | An image sequence | stacks | layers | material
+Layers | Interface | Layers | layers | layers | material
+Folder | Interface | A folder | folder | folder | material
+HardDrive | Interface | A drive | hard_drive | data--base | material
+KindPhoto | Kinds | Photos | image | image | material
+KindVideo | Kinds | Videos | movie | video | material
+KindAudio | Kinds | Audio | music_note | music | material
+Image | Kinds | A photo's badge | image | image | material
+Film | Kinds | A video's badge | movie | video | material
+AudioLines | Kinds | A song's badge | music_note | music | material
+Play | Player | Play | play_arrow | play--filled--alt | material
+Pause | Player | Pause | pause | pause--filled | material
+Previous | Player | Previous | skip_previous | skip--back--filled | material
+Next | Player | Next | skip_next | skip--forward--filled | material
+Loop | Player | Repeat | repeat | repeat | material
+PlayNext | Player | Play next | playlist_play | playlist | material
+Volume | Player | Sound on | volume_up | volume--up | material
+VolumeOff | Player | Sound off | volume_off | volume--mute | material
+FullScreen | Player | Full screen | fullscreen | maximize | material
+FullScreenExit | Player | Leave full screen | fullscreen_exit | minimize | material
+Segment | Player | Select a segment | data_array | cut | material
+Fades | Player | Fade the ends | blur_linear | gradient | material
+Frame | Player | Save the frame | photo_camera | camera | material
+Subtitles | Player | Subtitles | subtitles | closed-caption | material
+AudioTracks | Player | Audio tracks | equalizer | equalizer | material
+General | Settings | General | settings | settings | material
+Appearance | Settings | Appearance | contrast | contrast | material
+Library | Settings | Library | folder_open | folder--open | material
+Playback | Settings | Playback | play_circle | play--outline | material
+EditWith | Settings | Edit With | edit | edit | material
+WindowsSection | Settings | Windows | select_window | application | material
+Shortcuts | Settings | Shortcuts | keyboard | keyboard | material
+Server | Folder symbols | Server | dns | server--dns | material
+Inbox | Folder symbols | Inbox | inbox | mail--all | material
+Archive | Folder symbols | Archive | archive | archive | material
+Package | Folder symbols | Package | package_2 | package | material
+House | Folder symbols | Home | home | home | material
+Monitor | Folder symbols | Monitor | desktop_windows | screen | material
+Laptop | Folder symbols | Laptop | laptop_windows | laptop | material
+Images | Folder symbols | Photos | photo_library | image--copy | material
+Camera | Folder symbols | Camera | photo_camera | camera | material
+Aperture | Folder symbols | Aperture | camera | aperture | material
+Video | Folder symbols | Video camera | videocam | video | material
+Tv | Folder symbols | TV | tv | screen | material
+Music | Folder symbols | Music | music_note | music | material
+ListMusic | Folder symbols | Playlist | queue_music | playlist | material
+Headphones | Folder symbols | Headphones | headphones | headphones | material
+Guitar | Folder symbols | Guitar | music_note | music | material
+Piano | Folder symbols | Piano | piano | music | material
+Mic | Folder symbols | Microphone | mic | microphone | material
+AudioWaveform | Folder symbols | Waveform | graphic_eq | waveform | material
+Heart | Folder symbols | Heart | favorite | favorite | material
+Bookmark | Folder symbols | Bookmark | bookmark | bookmark | material
+Tag | Folder symbols | Tag | sell | tag | material
+Flag | Folder symbols | Flag | flag | flag | material
+Zap | Folder symbols | Lightning | bolt | flash | material
+Flame | Folder symbols | Fire | local_fire_department | fire | material
+Sparkles | Folder symbols | Sparkles | stars_2 | magic-wand--filled | material
+Leaf | Folder symbols | Leaf | eco | sprout | material
+Sun | Folder symbols | Sun | sunny | sun | material
+Moon | Folder symbols | Moon | bedtime | moon | material
+CloudSun | Folder symbols | Weather | partly_cloudy_day | partly-cloudy | material
+Snowflake | Folder symbols | Snowflake | ac_unit | snowflake | material
+Plane | Folder symbols | Plane | flight | plane | material
+Car | Folder symbols | Car | directions_car | car | material
+Globe | Folder symbols | Globe | public | earth | material
+Map | Folder symbols | Map | map | map | material
+User | Folder symbols | Person | person | user | material
+Users | Folder symbols | People | group | user--multiple | material
+PawPrint | Folder symbols | Pets | pets | dog-walker | material
+Gamepad2 | Folder symbols | Games | sports_esports | game--console | material
+Palette | Folder symbols | Palette | palette | color-palette | material
+Book | Folder symbols | Book | menu_book | book | material
+Gift | Folder symbols | Gift | redeem | gift | material

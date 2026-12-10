@@ -22,6 +22,9 @@ internal unsafe partial struct PropVariant
     public const ushort R8 = 5;
     public const ushort BStr = 8;
     public const ushort Bool = 11;
+
+    /// <summary>An IUnknown pointer (a nested metadata block as a query reader or writer).</summary>
+    public const ushort Unknown = 13;
     public const ushort UI1 = 17;
     public const ushort UI2 = 18;
     public const ushort UI4 = 19;

@@ -19,6 +19,9 @@ public enum ShortcutCommand
     GetInfo,
     ShowInExplorer,
     CopyPath,
+
+    /// <summary>The text of a photo (W-128).</summary>
+    CopyText,
     Compare,
     MoveToTrash,
 

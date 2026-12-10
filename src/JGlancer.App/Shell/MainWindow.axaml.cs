@@ -205,6 +205,9 @@ internal sealed partial class MainWindow : Window, Actions.IActionHost
         var open = IsQuickPreviewOpen;
         switch (key)
         {
+            case QuickPreviewKey.Space when Support.SpaceRepeat.IsRepeat:
+                // A held Space opened or closed it once already.
+                return true;
             case QuickPreviewKey.Space when open && _quickPreview!.IsFullScreen:
                 _quickPreview.ToggleFullScreen();
                 return true;
@@ -296,7 +299,9 @@ internal sealed partial class MainWindow : Window, Actions.IActionHost
         _preview?.Dispose();
         _nowPlaying?.Dispose();
         _mediaKeys?.Dispose();
+        _mediaSession?.Dispose();
         _stems?.Dispose();
+        _conversions?.Dispose();
         base.OnClosed(e);
     }
 
@@ -404,8 +409,29 @@ internal sealed partial class MainWindow : Window, Actions.IActionHost
         viewer.LibraryRequested += (_, _) => ShowLibrary();
         _viewer = viewer;
         Body.Children.Add(viewer);
-        Library.IsVisible = false;
+        CoverLibrary(viewer);
         ApplySeeThrough();
+    }
+
+    /// <summary>
+    /// A photo viewer opening over the library fades in (DESIGN.md §9); the library hides once it is covered, at once
+    /// when nothing moves. The players appear at once: their video surface does not fade.
+    /// </summary>
+    private void CoverLibrary(Control viewer)
+    {
+        if (!Settings.Motion.Enabled)
+        {
+            Library.IsVisible = false;
+            return;
+        }
+        Support.Animate.Appear(viewer);
+        Avalonia.Threading.DispatcherTimer.RunOnce(() =>
+        {
+            if (IsViewerOpen && Body.Children.Contains(viewer))
+            {
+                Library.IsVisible = false;
+            }
+        }, TimeSpan.FromSeconds(Design.JGMetrics.FadeDuration));
     }
 
     /// <summary>
@@ -420,6 +446,11 @@ internal sealed partial class MainWindow : Window, Actions.IActionHost
         if (_viewer is { } viewer)
         {
             viewer.SeeThrough = clear;
+        }
+        if (clear)
+        {
+            // The desktop shows through the viewer, not the library it opened over.
+            Library.IsVisible = false;
         }
         if (clear == _isClear)
         {

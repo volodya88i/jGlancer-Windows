@@ -49,7 +49,7 @@ public sealed class InstallerTests
 
             // The user had registered with Explorer and turned the sign-in helper on.
             new ExplorerRegistration(software, layout.Executable) { NotifiesExplorer = false }
-                .Register(new("Quick Preview in jGlancer", "Open in jGlancer", "Media viewer", "Photo", "Video", "Audio"));
+                .Register(new("Quick Preview in jGlancer", "Open in jGlancer", "Media viewer", "Photo", "Video", "Audio", "Convert with jGlancer"));
             using (var run = software.CreateSubKey(@"Microsoft\Windows\CurrentVersion\Run"))
             {
                 new LoginStart(run, layout.Executable).Enable();

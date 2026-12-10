@@ -40,7 +40,13 @@
                               Foreground="{TemplateBinding Foreground}"
                               HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                               VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                              RecognizesAccessKey="True" />
+                              RecognizesAccessKey="True">
+              <ContentPresenter.Transitions>
+                <Transitions>
+                  <d:JGBrushTransition Property="Background" Duration="{x:Static d:JGMetrics.HoverFade}" />
+                </Transitions>
+              </ContentPresenter.Transitions>
+            </ContentPresenter>
           </ControlTemplate>
         </Setter>
         <Style Selector="^:pointerover">
@@ -165,7 +171,13 @@
                               Content="{TemplateBinding Content}"
                               Foreground="{TemplateBinding Foreground}"
                               HorizontalContentAlignment="Center"
-                              VerticalContentAlignment="Center" />
+                              VerticalContentAlignment="Center">
+              <ContentPresenter.Transitions>
+                <Transitions>
+                  <d:JGBrushTransition Property="Background" Duration="{x:Static d:JGMetrics.HoverFade}" />
+                </Transitions>
+              </ContentPresenter.Transitions>
+            </ContentPresenter>
           </ControlTemplate>
         </Setter>
         <Style Selector="^:pointerover">
@@ -281,7 +293,7 @@
                             Margin="0,0,8,0"
                             IsVisible="False"
                             Opacity="0"
-                            Data="{x:Static d:JGIconData.Check}"
+                            Data="{x:Static d:JGGlyphs.Check}"
                             Foreground="{DynamicResource JG.text.primary}" />
                   <!-- A program's icon (Open With). -->
                   <ContentPresenter Name="PART_IconPresenter"
@@ -307,7 +319,7 @@
                             Grid.Column="3"
                             Width="12" Height="12"
                             HorizontalAlignment="Right"
-                            Data="{x:Static d:JGIconData.ChevronRight}"
+                            Data="{x:Static d:JGGlyphs.ChevronRight}"
                             Foreground="{DynamicResource JG.text.secondary}" />
                 </Grid>
               </Border>
@@ -353,7 +365,8 @@
         <Setter Property="MaxWidth" Value="{x:Static d:JGMetrics.ToolTipMaxWidth}" />
         <Setter Property="Template">
           <ControlTemplate>
-            <Border Theme="{StaticResource JG.menuPopup}" Classes="popupSurface" Margin="0,0,12,12" MinWidth="0"
+            <!-- Room for the shadow on both sides, so a tooltip centered under its control is centered. -->
+            <Border Theme="{StaticResource JG.menuPopup}" Classes="popupSurface" Margin="12,0,12,12" MinWidth="0"
                     Padding="{x:Static d:JGInsets.ToolTip}">
               <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
                                 ContentTemplate="{TemplateBinding ContentTemplate}" TextWrapping="Wrap" />
@@ -420,7 +433,18 @@
                     Background="{TemplateBinding Background}"
                     CornerRadius="{TemplateBinding CornerRadius}"
                     Padding="{TemplateBinding Padding}">
-              <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
+              <Border.Transitions>
+                <Transitions>
+                  <d:JGBrushTransition Property="Background" Duration="{x:Static d:JGMetrics.HoverFade}" />
+                </Transitions>
+              </Border.Transitions>
+              <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center">
+                <ContentPresenter.Transitions>
+                  <Transitions>
+                    <d:JGBrushTransition Property="Foreground" Duration="{x:Static d:JGMetrics.HoverFade}" />
+                  </Transitions>
+                </ContentPresenter.Transitions>
+              </ContentPresenter>
             </Border>
           </ControlTemplate>
         </Setter>
@@ -452,6 +476,11 @@
         <Setter Property="Template">
           <ControlTemplate>
             <Border Name="PART_Root" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+              <Border.Transitions>
+                <Transitions>
+                  <d:JGBrushTransition Property="Background" Duration="{x:Static d:JGMetrics.HoverFade}" />
+                </Transitions>
+              </Border.Transitions>
               <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
                                 HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
@@ -494,7 +523,13 @@
                                 ContentTemplate="{TemplateBinding ContentTemplate}"
                                 Foreground="{TemplateBinding Foreground}"
                                 HorizontalContentAlignment="Stretch"
-                                VerticalContentAlignment="Center" />
+                                VerticalContentAlignment="Center">
+                <ContentPresenter.Transitions>
+                  <Transitions>
+                    <d:JGBrushTransition Property="Background" Duration="{x:Static d:JGMetrics.HoverFade}" />
+                  </Transitions>
+                </ContentPresenter.Transitions>
+              </ContentPresenter>
               <!-- A drop target's ring and wash, over the row so its text does not move; fades in and out. -->
               <Border Name="PART_DropMark" CornerRadius="{TemplateBinding CornerRadius}" BorderThickness="2"
                       BorderBrush="{DynamicResource JG.accent}" Background="{DynamicResource JG.accent.wash}"

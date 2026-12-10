@@ -42,6 +42,7 @@ internal sealed partial class LibraryGrid : Control, ILogicalScrollable
         RenderOptions.SetBitmapInterpolationMode(this, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
         // Metadata arriving in the background (durations, sizes) refreshes the visible rows at most twice a second.
         _rowRefresh = new DispatcherTimer(TimeSpan.FromMilliseconds(500), DispatcherPriority.Background, (_, _) => RefreshRows());
+        SetUpScrub();
     }
 
     /// <summary>Display-ready thumbnails, shared with the viewer (placeholder, filmstrip).</summary>
@@ -465,6 +466,7 @@ internal sealed partial class LibraryGrid : Control, ILogicalScrollable
     {
         base.OnAttachedToVisualTree(e);
         Settings.SettingsStore.Current.Changed += OnSettingsChanged;
+        Viewer.Media.FrameReaders.Releasing += EndScrub;
     }
 
     /// <summary>Decor (crosshair marks) and the accent apply at once.</summary>
@@ -484,6 +486,8 @@ internal sealed partial class LibraryGrid : Control, ILogicalScrollable
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         Settings.SettingsStore.Current.Changed -= OnSettingsChanged;
+        Viewer.Media.FrameReaders.Releasing -= EndScrub;
+        EndScrub();
         CancelAllThumbnails();
         _rowRefresh.Stop();
         base.OnDetachedFromVisualTree(e);

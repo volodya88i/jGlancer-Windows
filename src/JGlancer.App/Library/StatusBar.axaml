@@ -16,12 +16,14 @@
     <StackPanel Orientation="Horizontal" Spacing="{x:Static d:JGSpacing.Xs}" VerticalAlignment="Center"
                 Margin="{x:Static d:JGInsets.StatusBubbleContent}">
       <TextBlock Name="Counts" Classes="mono" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-      <StackPanel Name="Problem" Orientation="Horizontal" Spacing="{x:Static d:JGSpacing.Xxs}" IsVisible="{Binding ProblemText.Length}">
-        <d:JGIcon Data="{x:Static d:JGCustomIcons.AlertCircle}" Foreground="{DynamicResource JG.danger}"
+      <StackPanel Name="Problem" Orientation="Horizontal" Spacing="{x:Static d:JGSpacing.Xxs}" IsVisible="{Binding ProblemText.Length}"
+                  ToolTip.Tip="{Binding ProblemDetail}">
+        <d:JGIcon Data="{x:Static d:JGGlyphs.AlertCircle}" Foreground="{DynamicResource JG.danger}"
                   Width="{x:Static d:JGMetrics.IconSizeSmall}" Height="{x:Static d:JGMetrics.IconSizeSmall}" VerticalAlignment="Center" />
-        <TextBlock Classes="mono" Text="{Binding ProblemText}" Foreground="{DynamicResource JG.text.primary}" VerticalAlignment="Center" />
+        <TextBlock Classes="mono" Text="{Binding ProblemText}" Foreground="{DynamicResource JG.text.primary}" VerticalAlignment="Center"
+                   MaxWidth="{x:Static d:JGMetrics.StatusProblemMaxWidth}" TextTrimming="CharacterEllipsis" />
         <Button Name="DismissButton" Classes="icon" Padding="0" MinHeight="0" AutomationProperties.Name="{l:T 'Dismiss'}">
-          <d:JGIcon Data="{x:Static d:JGIconData.X}" Width="{x:Static d:JGMetrics.IconSizeSmall}" Height="{x:Static d:JGMetrics.IconSizeSmall}" />
+          <d:JGIcon Data="{x:Static d:JGGlyphs.X}" Width="{x:Static d:JGMetrics.IconSizeSmall}" Height="{x:Static d:JGMetrics.IconSizeSmall}" />
         </Button>
       </StackPanel>
     </StackPanel>

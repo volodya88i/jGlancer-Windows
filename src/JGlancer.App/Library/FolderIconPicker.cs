@@ -42,7 +42,7 @@ internal sealed class FolderIconPicker : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         this[!BackgroundProperty] = this.GetResourceObservable(JGColor.BgPanel.ResourceKey).ToBinding();
 
-        _header = new FolderIconView { Side = JGMetrics.FolderIconButtonSide, Fallback = JGIconData.HardDrive, Foreground = this.Brush(JGColor.TextPrimary) };
+        _header = new FolderIconView { Side = JGMetrics.FolderIconButtonSide, Fallback = JGGlyphs.HardDrive, Foreground = this.Brush(JGColor.TextPrimary) };
         var heading = Text(L.T("Folder Icon"), "heading", JGColor.TextPrimary);
         var name = Text(Path.GetFileName(root.Path.TrimEnd('\\', '/')) is { Length: > 0 } leaf ? leaf : root.Path, "body", JGColor.TextSecondary);
         name.TextTrimming = TextTrimming.CharacterEllipsis;

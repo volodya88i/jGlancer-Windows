@@ -4,7 +4,7 @@ namespace JGlancer.Core.Model;
 
 /// <summary>
 /// A library folder's own icon (macOS D-129), shown in the sidebar and on its strip instead of the disk: a symbol (a
-/// Lucide icon by name on Windows), an emoji, or a small square picture made once from a photo (the photo itself is
+/// symbol by name on Windows, W-122), an emoji, or a small square picture made once from a photo (the photo itself is
 /// never changed nor needed later).
 /// </summary>
 public abstract record FolderIcon

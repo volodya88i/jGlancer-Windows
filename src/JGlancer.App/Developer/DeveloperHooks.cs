@@ -102,6 +102,10 @@ internal static class DeveloperHooks
                     }
                     music.Model?.Playback.SetTargetRate(Core.Playback.PlaybackTarget.RateForSemitones(2));
                 }
+                if (options.PhotoText)
+                {
+                    window.Viewer?.ShowTextPanelInWindow();
+                }
                 if (options.ShowFilmstrip)
                 {
                     window.Viewer?.PinFilmstrip();

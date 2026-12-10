@@ -81,8 +81,20 @@ internal sealed partial class TopBar : UserControl
                 _model.SetTileSide(SizeSlider.Value);
             }
         };
-        GridModeButton.Click += (_, _) => _model?.SetViewMode(LibraryViewMode.Grid);
-        ListModeButton.Click += (_, _) => _model?.SetViewMode(LibraryViewMode.List);
+        GridModeButton.Click += (_, _) => ChooseViewMode(LibraryViewMode.Grid);
+        ListModeButton.Click += (_, _) => ChooseViewMode(LibraryViewMode.List);
+    }
+
+    /// <summary>
+    /// A click on the mode already chosen would untick its toggle while the mode stays: the state, not the click,
+    /// says which one is ticked.
+    /// </summary>
+    private void ChooseViewMode(LibraryViewMode mode)
+    {
+        _model?.SetViewMode(mode);
+        var list = (_model?.State.ViewMode ?? mode) == LibraryViewMode.List;
+        GridModeButton.IsChecked = !list;
+        ListModeButton.IsChecked = list;
     }
 
     public LibraryModel? Model
@@ -153,6 +165,7 @@ internal sealed partial class TopBar : UserControl
     {
         var searching = _model?.IsSearching == true;
         var open = _searchOpen || searching;
+        var opening = open && !SearchField.IsVisible;
         SearchButton.IsVisible = !open;
         SearchField.IsVisible = EverywhereChip.IsVisible = open;
         ClearSearchButton.IsVisible = searching;
@@ -164,8 +177,14 @@ internal sealed partial class TopBar : UserControl
         }
         EverywhereChip.IsChecked = _model?.SearchEverywhere == true;
         _updating = updating;
-        // The open field takes room: the slider, then the sort menu step aside if they must.
+        // The open field takes room: the slider, then the sort menu step aside if they must (at its full width).
         Fit();
+        if (opening)
+        {
+            // The magnifier opens into the field.
+            Support.Animate.Grow(SearchField, JGMetrics.ControlHeightCompact);
+            Support.Animate.Appear(EverywhereChip, dx: -JGSpacing.Xs);
+        }
     }
 
     /// <summary>The star: outline in the secondary text color when off, filled in the flag's color when on.</summary>
@@ -173,7 +192,7 @@ internal sealed partial class TopBar : UserControl
     {
         var filter = _model?.State.FlagFilter;
         FlagFilterGlyph.Content = filter is null
-            ? new JGIcon { Data = JGIconData.Star, Foreground = this.Brush(JGColor.TextSecondary) }
+            ? new JGIcon { Data = JGGlyphs.Star, Foreground = this.Brush(JGColor.TextSecondary) }
             : FlagStyle.Glyph(this, filter.Only ?? AssetFlag.Accent, JGMetrics.IconSize);
     }
 
@@ -232,7 +251,7 @@ internal sealed partial class TopBar : UserControl
         PhotoChip.IsChecked = PhotoIcon.IsChecked = state.KindSet.Contains(MediaKind.Photo);
         AudioChip.IsChecked = AudioIcon.IsChecked = state.KindSet.Contains(MediaKind.Audio);
         SortName.Text = SortTitle(state.Sort);
-        SortArrow.Data = state.Ascending ? JGIconData.ArrowUp : JGIconData.ArrowDown;
+        SortArrow.Data = state.Ascending ? JGGlyphs.ArrowUp : JGGlyphs.ArrowDown;
         var list = state.ViewMode == LibraryViewMode.List;
         GridModeButton.IsChecked = !list;
         ListModeButton.IsChecked = list;
@@ -254,7 +273,7 @@ internal sealed partial class TopBar : UserControl
         if (_model?.CurrentAlbum is { } album)
         {
             // An album: its name (the albums glyph before it), no folder path.
-            Breadcrumb.Children.Add(new JGIcon { Data = JGIconData.Layers, Width = JGMetrics.IconSizeSmall, Height = JGMetrics.IconSizeSmall, Foreground = this.Brush(JGColor.TextTertiary) });
+            Breadcrumb.Children.Add(new JGIcon { Data = JGGlyphs.Layers, Width = JGMetrics.IconSizeSmall, Height = JGMetrics.IconSizeSmall, Foreground = this.Brush(JGColor.TextTertiary) });
             var name = new TextBlock { Text = album.Name, Classes = { "body" }, TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis };
             name.Foreground = this.Brush(JGColor.TextPrimary);
             Breadcrumb.Children.Add(name);
@@ -269,7 +288,7 @@ internal sealed partial class TopBar : UserControl
         {
             if (i > 0)
             {
-                Breadcrumb.Children.Add(new JGIcon { Data = JGIconData.ChevronRight, Width = JGMetrics.IconSizeSmall, Height = JGMetrics.IconSizeSmall, Foreground = this.Brush(JGColor.TextTertiary) });
+                Breadcrumb.Children.Add(new JGIcon { Data = JGGlyphs.ChevronRight, Width = JGMetrics.IconSizeSmall, Height = JGMetrics.IconSizeSmall, Foreground = this.Brush(JGColor.TextTertiary) });
             }
             var folder = path[i];
             var isLast = i == path.Count - 1;

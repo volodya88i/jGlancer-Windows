@@ -29,6 +29,12 @@ internal sealed record AppPaths(string DataDirectory, string CacheDirectory)
     /// <summary>The stem splitter's downloaded models (W-85): %LOCALAPPDATA%\jGlancer\Models, beside the cache.</summary>
     public string Models => Path.Combine(Path.GetDirectoryName(CacheDirectory) ?? CacheDirectory, "Models");
 
+    /// <summary>
+    /// Segments dragged out of the players (MAC-057): %LOCALAPPDATA%\jGlancer\Dragged Segments, a folder per render. Kept: a
+    /// video editor that took one uses it where it lies; the app never removes them.
+    /// </summary>
+    public string DraggedSegments => Path.Combine(Path.GetDirectoryName(CacheDirectory) ?? CacheDirectory, "Dragged Segments");
+
     public static AppPaths For(DeveloperOptions options) => options.DataDirectory is { } folder
         ? new AppPaths(Path.GetFullPath(folder), Path.Combine(Path.GetFullPath(folder), "Cache"))
         : new AppPaths(AppIdentity.DataDirectory, AppIdentity.CacheDirectory);

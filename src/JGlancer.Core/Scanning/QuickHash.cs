@@ -18,7 +18,7 @@ public static class QuickHash
     {
         try
         {
-            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1, FileOptions.None);
+            using var stream = new FileStream(LibraryPaths.ForFileSystem(path), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1, FileOptions.None);
             var size = stream.Length;
             using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             Span<byte> sizeBytes = stackalloc byte[8];
@@ -58,7 +58,7 @@ public static class QuickHash
 /// <summary>The real file system, as seen by the store's identity matching.</summary>
 public sealed class DiskFileProbe : IFileProbe
 {
-    public bool FileExists(string path) => File.Exists(path);
+    public bool FileExists(string path) => File.Exists(LibraryPaths.ForFileSystem(path));
 
     public byte[]? QuickHash(string path) => Scanning.QuickHash.Compute(path);
 }

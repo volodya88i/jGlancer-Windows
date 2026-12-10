@@ -57,10 +57,13 @@ public static class NaturalSortKey
     /// <summary>Compares two names in natural order.</summary>
     public static int Compare(string a, string b) => string.CompareOrdinal(Make(a), Make(b));
 
-    /// <summary>Compatibility decomposition (folds width), combining marks dropped, invariant lower case.</summary>
+    /// <summary>
+    /// Compatibility decomposition (folds width), combining marks dropped, invariant lower case. An unpaired surrogate
+    /// (which makes normalizing throw) sorts as U+FFFD.
+    /// </summary>
     private static string Fold(string name)
     {
-        var decomposed = name.Normalize(NormalizationForm.FormKD);
+        var decomposed = Utf16Text.Repaired(name).Normalize(NormalizationForm.FormKD);
         var builder = new StringBuilder(decomposed.Length);
         foreach (var c in decomposed)
         {

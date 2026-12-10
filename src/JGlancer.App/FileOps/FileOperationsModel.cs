@@ -393,6 +393,8 @@ internal sealed class FileOperationsModel : IDisposable
         UndoKind.Rename => L.T("Rename"),
         UndoKind.Trash => L.T("Move to Recycle Bin"),
         UndoKind.SplitStems => L.T("Split into Stems"),
+        UndoKind.ExportAudio => L.T("Export Audio"),
+        UndoKind.Convert => L.T("Convert"),
         _ => L.T("New Folder"),
     };
 

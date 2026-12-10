@@ -42,7 +42,7 @@ scripts\test.ps1                 # all tests; they touch temporary folders only
 scripts\installer.ps1            # release build and installer in build\installer
 ```
 
-Generated files (`JGTokens.g.cs`, `JGIconData.g.cs`, `Strings/mac.*.json`) are committed. Code comments mention internal
+Generated files (`JGTokens.g.cs`, `JGGlyphs.g.cs`, `Strings/mac.*.json`) are committed. Code comments mention internal
 decision numbers such as `W-85` and the macOS version's documents, which are not published.
 
 Builds you make yourself cannot use the update check's download: it accepts only installers signed with the project's

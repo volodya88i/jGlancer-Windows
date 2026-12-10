@@ -17,12 +17,17 @@ public sealed record ScannedFile(
 /// <summary>A complete, shallow listing of one directory inside a root, ready to reconcile with the database.</summary>
 /// <param name="RelativePath">Path relative to the root, <c>/</c>-separated, empty for the root itself.</param>
 /// <param name="Subdirectories">Names of the visible subdirectories.</param>
+/// <param name="UnusableNames">
+/// Subdirectories and media files left out because their names are no valid text (<see cref="Model.Utf16Text"/>),
+/// shown with U+FFFD in place of the broken part.
+/// </param>
 public sealed record DirectoryScan(
     long RootId,
     string RelativePath,
     IReadOnlyList<ScannedFile> Files,
     IReadOnlyList<string> Subdirectories,
-    DateTimeOffset ScannedAt);
+    DateTimeOffset ScannedAt,
+    IReadOnlyList<string>? UnusableNames = null);
 
 /// <summary>What reconciling one directory changed.</summary>
 public sealed class DirectoryScanResult(long folderId)

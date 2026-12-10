@@ -10,7 +10,8 @@ namespace JGlancer.Platform.Windows;
 /// The app in Explorer for the current user only (HKCU, no administrator; W11, WINDOWS_PORT): an Open With choice for
 /// every photo, video and audio type it opens (<c>OpenWithProgids</c>, never the default — like macOS
 /// LSHandlerRank Alternate), a registered application for Windows' Default Apps (where the user may make it the
-/// default), "Quick Preview in jGlancer" on media files and "Open in jGlancer" on folders. <see cref="Unregister"/>
+/// default), "Quick Preview in jGlancer" and "Convert with jGlancer" (W-125) on media files and "Open in jGlancer" on
+/// folders. <see cref="Unregister"/>
 /// removes all of it. Every key lives under the given software root (HKCU\Software normally; tests use a key of their
 /// own).
 /// </summary>
@@ -20,6 +21,7 @@ public sealed partial class ExplorerRegistration(RegistryKey software, string ex
     public const string ApplicationName = "jGlancer";
     public const string QuickPreviewVerb = "jGlancer.QuickPreview";
     public const string OpenFolderVerb = "jGlancer.Open";
+    public const string ConvertVerb = "jGlancer.Convert";
     private const string ExecutableName = "jGlancer.exe";
     // The capabilities under the Software key this registration writes to (HKCU\Software), and the same key as
     // RegisteredApplications names it, from the hive's root. Until 0.3.4 the first was written one "Software" too deep
@@ -32,7 +34,7 @@ public sealed partial class ExplorerRegistration(RegistryKey software, string ex
     public bool NotifiesExplorer { get; init; } = true;
 
     /// <summary>The texts Explorer shows, in the app's language.</summary>
-    public sealed record Texts(string QuickPreview, string OpenFolder, string Description, string Photo, string Video, string Audio);
+    public sealed record Texts(string QuickPreview, string OpenFolder, string Description, string Photo, string Video, string Audio, string Convert);
 
     /// <summary>The current user's registry: HKCU\Software.</summary>
     public static ExplorerRegistration ForCurrentUser(string executable) =>
@@ -99,10 +101,18 @@ public sealed partial class ExplorerRegistration(RegistryKey software, string ex
             {
                 openWith.SetValue(ProgId(type.Kind), Array.Empty<byte>(), RegistryValueKind.None);
             }
-            using var verb = classes.CreateSubKey($@"SystemFileAssociations\.{extension}\shell\{QuickPreviewVerb}");
-            verb.SetValue("MUIVerb", texts.QuickPreview);
-            verb.SetValue("Icon", icon);
-            SetCommand(verb, null, $"\"{executable}\" --preview \"%1\"");
+            using (var verb = classes.CreateSubKey($@"SystemFileAssociations\.{extension}\shell\{QuickPreviewVerb}"))
+            {
+                verb.SetValue("MUIVerb", texts.QuickPreview);
+                verb.SetValue("Icon", icon);
+                SetCommand(verb, null, $"\"{executable}\" --preview \"%1\"");
+            }
+            // Any number of files (Explorer starts the app once per file; the running app gathers them in one window).
+            using var convert = classes.CreateSubKey($@"SystemFileAssociations\.{extension}\shell\{ConvertVerb}");
+            convert.SetValue("MUIVerb", texts.Convert);
+            convert.SetValue("Icon", icon);
+            convert.SetValue("MultiSelectModel", "Player");
+            SetCommand(convert, null, $"\"{executable}\" --convert \"%1\"");
         }
         foreach (var place in new[] { @"Directory\shell", @"Directory\Background\shell" })
         {
@@ -115,14 +125,20 @@ public sealed partial class ExplorerRegistration(RegistryKey software, string ex
     }
 
     /// <summary>
-    /// A registration made before 0.3.4 (capabilities in the wrong place, so Default Apps never listed jGlancer) is
-    /// written again; anything else is left as it is. True when it repaired one.
+    /// A registration from an older version is written again: before 0.3.4 the capabilities were in the wrong place (so
+    /// Default Apps never listed jGlancer), before 0.6.6 media files had no "Convert with jGlancer". Anything else is
+    /// left as it is. True when it wrote it again.
     /// </summary>
-    public bool RepairIfMisplaced(Texts texts)
+    public bool RepairIfOutdated(Texts texts)
     {
-        using (var misplaced = software.OpenSubKey($@"{MisplacedRoot}\jGlancer"))
+        if (!IsRegistered)
         {
-            if (misplaced is null || !IsRegistered)
+            return false;
+        }
+        using (var misplaced = software.OpenSubKey($@"{MisplacedRoot}\jGlancer"))
+        using (var convert = software.OpenSubKey($@"Classes\SystemFileAssociations\.jpg\shell\{ConvertVerb}"))
+        {
+            if (misplaced is null && convert is not null)
             {
                 return false;
             }
@@ -168,6 +184,7 @@ public sealed partial class ExplorerRegistration(RegistryKey software, string ex
                         openWith?.DeleteValue(ProgId(type.Kind), throwOnMissingValue: false);
                     }
                     classes.DeleteSubKeyTree($@"SystemFileAssociations\.{extension}\shell\{QuickPreviewVerb}", throwOnMissingSubKey: false);
+                    classes.DeleteSubKeyTree($@"SystemFileAssociations\.{extension}\shell\{ConvertVerb}", throwOnMissingSubKey: false);
                 }
                 foreach (var place in new[] { @"Directory\shell", @"Directory\Background\shell" })
                 {

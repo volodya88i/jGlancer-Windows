@@ -21,7 +21,10 @@ internal sealed record ViewerPicture(Bitmap Bitmap, int FullWidth, int FullHeigh
 /// </summary>
 internal sealed class PhotoViewerModel : IFilmstripSource, IDisposable
 {
-    /// <summary>Screen-size decodes running at once (the current photo is always requested first).</summary>
+    /// <summary>
+    /// Screen-size decodes running at once. The neighbors wait for the current photo: a HEIC decode uses every core, and
+    /// one beside it made the photo opened wait twice as long.
+    /// </summary>
     private const int DecodeSlots = 2;
 
     private readonly AppServices _services;
@@ -32,6 +35,7 @@ internal sealed class PhotoViewerModel : IFilmstripSource, IDisposable
     private readonly Dictionary<long, ViewerPicture> _decoded = [];
     private readonly Dictionary<long, CancellationTokenSource> _decodes = [];
     private readonly SemaphoreSlim _decodeSlots = new(DecodeSlots);
+    private Task _currentDecode = Task.CompletedTask;
     private CancellationTokenSource? _fullDecode;
     private ViewerPicture? _picture;
     private long? _navigationStart;
@@ -193,7 +197,11 @@ internal sealed class PhotoViewerModel : IFilmstripSource, IDisposable
             if (!_decoded.ContainsKey(id) && !_decodes.ContainsKey(id) && _rows.TryGetValue(id, out var row)
                 && (id == CurrentId || !row.IsCloudOnly))
             {
-                Decode(id);
+                var decode = Decode(id);
+                if (id == CurrentId)
+                {
+                    _currentDecode = decode;
+                }
             }
         }
         Changed?.Invoke(this, EventArgs.Empty);
@@ -242,24 +250,29 @@ internal sealed class PhotoViewerModel : IFilmstripSource, IDisposable
         return null;
     }
 
-    private void Decode(long id)
+    private Task Decode(long id)
     {
         if (!_rows.TryGetValue(id, out var asset))
         {
-            return;
+            return Task.CompletedTask;
         }
         var cancel = new CancellationTokenSource();
         _decodes[id] = cancel;
         var decoder = _services.Photos;
         var screen = _screen;
-        _ = Run();
+        return Run();
 
         async Task Run()
         {
             // At most DecodeSlots decodes at a time: a WIC decode cannot stop halfway, so while → is held the
-            // photos skipped over are cancelled while they still wait, instead of all decoding in parallel.
+            // photos skipped over are cancelled while they still wait, instead of all decoding in parallel. A neighbor
+            // starts once the photo shown has its picture (the current one may change while it waits).
             try
             {
+                while (CurrentId != id && _currentDecode is { IsCompleted: false } current)
+                {
+                    await Task.WhenAny(current).WaitAsync(cancel.Token);
+                }
                 await _decodeSlots.WaitAsync(cancel.Token);
             }
             catch (OperationCanceledException)

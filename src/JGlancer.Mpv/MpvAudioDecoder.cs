@@ -85,11 +85,13 @@ public static class MpvAudioDecoder
     /// <summary>What a file's audio is: codec ("pcm_s24le", "flac", "aac"…), sample rate, channels, sample format.</summary>
     public sealed record AudioFacts(string Codec, int SampleRate, int Channels, string SampleFormat);
 
-    /// <summary>The facts of <paramref name="path"/>'s audio, or null when it has none.</summary>
-    public static async Task<AudioFacts?> ProbeAsync(string path, CancellationToken cancellation)
+    /// <summary>The facts of <paramref name="path"/>'s audio (mpv's choice of track, or <paramref name="audioTrack"/>), or null when it has none.</summary>
+    public static async Task<AudioFacts?> ProbeAsync(string path, CancellationToken cancellation, long? audioTrack = null)
     {
         var loaded = new TaskCompletionSource<AudioFacts?>(TaskCreationOptions.RunContinuationsAsynchronously);
-        using var player = new MpvPlayer([("ao", "null")]);
+        using var player = new MpvPlayer(audioTrack is { } track
+            ? [("ao", "null"), ("aid", track.ToString(System.Globalization.CultureInfo.InvariantCulture))]
+            : [("ao", "null")]);
         player.FileLoaded += () => _ = Task.Run(async () =>
         {
             static int Number(string? text) => int.TryParse(text, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : 0;

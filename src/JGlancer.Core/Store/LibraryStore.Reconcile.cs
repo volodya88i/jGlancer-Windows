@@ -12,15 +12,36 @@ public sealed partial class LibraryStore
     public Task<DirectoryScanResult> ApplyDirectoryScanAsync(DirectoryScan scan, IFileProbe probe) =>
         WriteAsync(connection => Reconcile(connection, scan, probe));
 
+    /// <summary>
+    /// Reconciles several directory listings in one transaction, in their order (a folder before its subfolders), so a
+    /// tree of many small folders is not one commit per folder. Nothing is written if one of them fails.
+    /// </summary>
+    public Task<IReadOnlyList<DirectoryScanResult>> ApplyDirectoryScansAsync(IReadOnlyList<DirectoryScan> scans, IFileProbe probe)
+    {
+        ArgumentNullException.ThrowIfNull(scans);
+        return WriteAsync<IReadOnlyList<DirectoryScanResult>>(connection =>
+        {
+            var results = new List<DirectoryScanResult>(scans.Count);
+            RootRow? root = null;
+            foreach (var scan in scans)
+            {
+                root = root?.Id == scan.RootId ? root : RootRecord(connection, scan.RootId);
+                results.Add(Reconcile(connection, scan, probe, root));
+            }
+            return results;
+        });
+    }
+
     /// <summary>Tombstones a directory and everything below it; returns the number of assets tombstoned.</summary>
     public Task<int> MarkFolderMissingAsync(long rootId, string relativePath, DateTimeOffset? now = null) =>
         WriteAsync(connection => MarkSubtreeMissing(connection, rootId, relativePath, UnixMilliseconds.From(now ?? DateTimeOffset.UtcNow)));
 
-    internal static DirectoryScanResult Reconcile(SqliteConnection connection, DirectoryScan scan, IFileProbe probe)
+    /// <param name="root">The scan's root when the caller has it already (a batch of one root's folders).</param>
+    internal static DirectoryScanResult Reconcile(SqliteConnection connection, DirectoryScan scan, IFileProbe probe, RootRow? root = null)
     {
         ArgumentNullException.ThrowIfNull(scan);
         ArgumentNullException.ThrowIfNull(probe);
-        var root = RootRecord(connection, scan.RootId);
+        root ??= RootRecord(connection, scan.RootId);
         var now = UnixMilliseconds.From(scan.ScannedAt);
         var folderId = EnsureFolder(connection, scan.RootId, scan.RelativePath).Id;
         var result = new DirectoryScanResult(folderId);

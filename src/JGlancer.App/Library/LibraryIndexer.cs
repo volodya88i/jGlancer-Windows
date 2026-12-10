@@ -34,6 +34,17 @@ internal sealed class LibraryIndexer(LibraryScanner scanner)
 
     /// <summary>A first scan ended (or failed, or was stopped): the folder may show (UI thread).</summary>
     public event EventHandler<long>? FirstScanEnded;
+
+    /// <summary>What a root's first scan left out: folders it could not read and names it could not use.</summary>
+    /// <param name="Places">The first of them, relative to the root (<c>/</c>-separated).</param>
+    /// <param name="Count">All of them.</param>
+    public sealed record Skipped(RootFolder Root, IReadOnlyList<string> Places, int Count);
+
+    /// <summary>
+    /// The scan a watch starts with (at launch, or a folder just added) left something out (UI thread). Later rescans
+    /// do not repeat it.
+    /// </summary>
+    public event EventHandler<Skipped>? SomethingSkipped;
     private Task? _metadata;
     private bool _metadataRequested;
 
@@ -81,6 +92,11 @@ internal sealed class LibraryIndexer(LibraryScanner scanner)
             if (!stop.IsCancellationRequested)
             {
                 Indexed(root.Id, isOnline: true);
+                var skipped = update.Report.UnreadableDirectories + update.Report.UnusableNames;
+                if (update.IsInitial && skipped > 0)
+                {
+                    SomethingSkipped?.Invoke(this, new Skipped(root, update.Report.Unreadable, skipped));
+                }
             }
         }, null);
         _ = WatchAsync(root.Id, OnUpdate, progress, stop.Token);
@@ -136,7 +152,7 @@ internal sealed class LibraryIndexer(LibraryScanner scanner)
     {
         var roots = _roots.Values.ToList();
         // Off the UI thread: a disk going away can make a check slow.
-        var present = await Task.Run(() => roots.Where(root => Directory.Exists(root.Path)).Select(root => root.Id).ToHashSet());
+        var present = await Task.Run(() => roots.Where(root => Directory.Exists(Core.Store.LibraryPaths.ForFileSystem(root.Path))).Select(root => root.Id).ToHashSet());
         var changed = false;
         foreach (var root in roots)
         {
@@ -187,6 +203,19 @@ internal sealed class LibraryIndexer(LibraryScanner scanner)
             if (!cancellation.IsCancellationRequested)
             {
                 Indexed(rootId, isOnline: false);
+            }
+        }
+        // Anything else ends the watch but never keeps a folder being added out of the sidebar for good (it showed
+        // nothing and its card never left): it shows with what was found.
+        // RootNotFoundException: the folder left the library while it was being scanned (removed, or made part of a
+        // folder added above it, W-134); its watch is being stopped.
+        catch (Exception error) when (error is Microsoft.Data.Sqlite.SqliteException or ArgumentException or InvalidOperationException
+            or Core.Store.RootNotFoundException)
+        {
+            System.Diagnostics.Trace.TraceWarning($"Watching library folder {rootId} failed: {error}");
+            if (!cancellation.IsCancellationRequested)
+            {
+                Indexed(rootId, isOnline: true);
             }
         }
     }

@@ -21,6 +21,7 @@ internal sealed partial class MiniPlayer : UserControl
     private PreviewModel? _model;
     private MediaPlayback? _playback;
     private bool _isQuickPreview;
+    private readonly Viewer.Media.ScrubFramePreview _framePreview;
     private bool _hostsSurface;
     private bool _updatingVolume;
     private long _shownSecond = -1;
@@ -37,6 +38,7 @@ internal sealed partial class MiniPlayer : UserControl
     {
         InitializeComponent();
         FailedText.Text = L.T("Can't play this file.");
+        _framePreview = new Viewer.Media.ScrubFramePreview(Scrubber, Root);
         PlayButton.Click += (_, _) =>
         {
             if (_model?.Frames is not null)
@@ -261,7 +263,7 @@ internal sealed partial class MiniPlayer : UserControl
         PictureImage.Source = _model.Picture;
         Scrubber.Time = _model.FrameIndex + 0.5;
         var playing = _model.IsPlayingFrames;
-        PlayGlyph.Data = playing ? JGCustomIcons.PauseFilled : JGCustomIcons.PlayFilled;
+        PlayGlyph.Data = playing ? JGGlyphs.Pause : JGGlyphs.Play;
         Label(PlayButton, L.T(playing ? "Pause" : "Play"));
         TimeText.Text = FrameCount(_model.FrameIndex, frames.Count);
     }
@@ -301,6 +303,7 @@ internal sealed partial class MiniPlayer : UserControl
         UpdateAnimation();
         if (_model?.Asset is not { } asset)
         {
+            _framePreview.Path = null;
             // Let go of the pictures too: the model disposes them right after.
             PictureImage.Source = null;
             CoverImage.Source = null;
@@ -321,7 +324,7 @@ internal sealed partial class MiniPlayer : UserControl
         Stage.IsVisible = !audio && !failed;
         Stage.Aspect = Aspect(asset, picture);
         Placeholder.IsVisible = !audio && !failed && !noPoster && picture is null && _model.Surface?.Parent != SurfaceHost;
-        Placeholder.Data = video ? JGIconData.Film : JGIconData.Image;
+        Placeholder.Data = video ? JGGlyphs.Film : JGGlyphs.Image;
         if (_model.Surface is { } surface)
         {
             // The poster stays until the first frame is there.
@@ -351,7 +354,7 @@ internal sealed partial class MiniPlayer : UserControl
         var cloud = asset.IsCloudOnly;
         FailedText.Text = cloud ? L.T("In the cloud. Open it to download.") : L.T("Can't play this file.");
         FailedMessage.IsVisible = failed || cloud;
-        FailedGlyph.Data = cloud ? JGCustomIcons.CloudDownload : video ? JGIconData.Film : JGIconData.AudioLines;
+        FailedGlyph.Data = cloud ? JGGlyphs.CloudDownload : video ? JGGlyphs.Film : JGGlyphs.AudioLines;
         if (cloud)
         {
             Stage.IsVisible = AudioStage.IsVisible = Placeholder.IsVisible = false;
@@ -368,11 +371,13 @@ internal sealed partial class MiniPlayer : UserControl
         Scrubber.Duration = _playback?.Duration ?? asset.Duration ?? 0;
         Scrubber.Time = _playback?.CurrentTime ?? 0;
         Scrubber.PlaybackRate = _playback?.MovingRate ?? 0;
+        // The frame over the seek bar (W-126): videos only, not a sequence's timeline of frames.
+        _framePreview.Path = video && !failed && !cloud ? asset.Path : null;
         Controls.IsVisible = media || _isQuickPreview;
         PlayButton.IsVisible = TimeText.IsVisible = SpeedButton.IsVisible = media;
         PlayButton.IsEnabled = !failed && _playback is not null;
         var playing = _playback?.IsPlaying == true;
-        PlayGlyph.Data = playing ? JGCustomIcons.PauseFilled : JGCustomIcons.PlayFilled;
+        PlayGlyph.Data = playing ? JGGlyphs.Pause : JGGlyphs.Play;
         Label(PlayButton, L.T(playing ? "Pause" : "Play"));
         SpeedText.Text = SpeedMenu.Label(_playback?.Rate ?? _model.Playback?.Rate ?? 1);
         SpeedButton.IsEnabled = _playback is not null;
@@ -394,13 +399,13 @@ internal sealed partial class MiniPlayer : UserControl
         // Quick Preview has room for the volume; the side pane does not (macOS).
         MuteButton.IsVisible = VolumeSlider.IsVisible = _isQuickPreview && media;
         var muted = _playback is { } p && (p.IsMuted || p.Volume <= 0);
-        MuteGlyph.Data = muted ? JGSolidIcons.VolumeOff : JGSolidIcons.Volume;
+        MuteGlyph.Data = muted ? JGGlyphs.VolumeOff : JGGlyphs.Volume;
         Label(MuteButton, L.T(_playback?.IsMuted == true ? "Unmute" : "Mute"));
         _updatingVolume = true;
         VolumeSlider.Value = _playback is { } shown ? (shown.IsMuted ? 0 : shown.Volume * 100) : 0;
         _updatingVolume = false;
         FullScreenButton.IsVisible = _isQuickPreview && !audio;
-        FullScreenGlyph.Data = _isFullScreen ? JGSolidIcons.FullScreenExit : JGSolidIcons.FullScreen;
+        FullScreenGlyph.Data = _isFullScreen ? JGGlyphs.FullScreenExit : JGGlyphs.FullScreen;
         Label(FullScreenButton, L.T(_isFullScreen ? "Exit Full Screen" : "Full Screen"));
         // Quick Preview: photos and videos take the whole window, a video's controls over it (owner, 0.6.1).
         ApplyOverlay(_isQuickPreview && !audio && !cloud && !failed && _model.Frames is null, video);

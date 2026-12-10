@@ -105,6 +105,9 @@ internal sealed class MediaViewerModel : IFilmstripSource, IDisposable
 
     public int Index => Playback.Queue.Index;
 
+    /// <summary>Where dragged segments are kept (MAC-057).</summary>
+    public string DraggedSegments => _services.Paths.DraggedSegments;
+
     public ThumbnailCache Bitmaps => _services.Bitmaps;
 
     public ThumbnailService Thumbnails => _services.Thumbnails;

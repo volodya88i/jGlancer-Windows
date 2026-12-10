@@ -15,18 +15,18 @@
              whole library; Esc clears it and gives the keyboard back to the grid. -->
         <StackPanel Orientation="Horizontal" Spacing="{x:Static d:JGSpacing.Xs}" VerticalAlignment="Center">
           <Button Name="SearchButton" Classes="icon" ToolTip.Tip="{l:T 'Find'}" AutomationProperties.Name="{l:T 'Find'}">
-            <d:JGIcon Data="{x:Static d:JGIconData.Search}" Foreground="{DynamicResource JG.text.secondary}" />
+            <d:JGIcon Data="{x:Static d:JGGlyphs.Search}" Foreground="{DynamicResource JG.text.secondary}" />
           </Button>
           <Border Name="SearchField" IsVisible="False" Background="{DynamicResource JG.bg.raised}" CornerRadius="{StaticResource JG.radius.small}"
                   Height="{x:Static d:JGMetrics.ControlHeightCompact}" Width="{x:Static d:JGMetrics.SearchFieldWidth}"
                   Padding="{x:Static d:JGInsets.SearchField}">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{x:Static d:JGSpacing.Xxs}">
-              <d:JGIcon Data="{x:Static d:JGIconData.Search}" Width="{x:Static d:JGMetrics.IconSizeSmall}" Height="{x:Static d:JGMetrics.IconSizeSmall}"
+              <d:JGIcon Data="{x:Static d:JGGlyphs.Search}" Width="{x:Static d:JGMetrics.IconSizeSmall}" Height="{x:Static d:JGMetrics.IconSizeSmall}"
                         Foreground="{DynamicResource JG.text.tertiary}" VerticalAlignment="Center" />
               <TextBox Name="SearchText" Grid.Column="1" Classes="search" PlaceholderText="{l:T 'Search'}" AutomationProperties.Name="{l:T 'Search'}" />
               <Button Name="ClearSearchButton" Grid.Column="2" Classes="icon" Padding="0" MinHeight="0" IsVisible="False"
                       ToolTip.Tip="{l:T 'Clear Search'}" AutomationProperties.Name="{l:T 'Clear Search'}">
-                <d:JGIcon Data="{x:Static d:JGIconData.X}" Width="{x:Static d:JGMetrics.IconSizeSmall}" Height="{x:Static d:JGMetrics.IconSizeSmall}"
+                <d:JGIcon Data="{x:Static d:JGGlyphs.X}" Width="{x:Static d:JGMetrics.IconSizeSmall}" Height="{x:Static d:JGMetrics.IconSizeSmall}"
                           Foreground="{DynamicResource JG.text.tertiary}" />
               </Button>
             </Grid>
@@ -43,13 +43,13 @@
         <Border Name="KindIcons" VerticalAlignment="Center" IsVisible="False">
           <StackPanel Orientation="Horizontal" Spacing="{x:Static d:JGSpacing.Xxs}">
             <ToggleButton Name="VideoIcon" Theme="{StaticResource JG.iconToggle}" ToolTip.Tip="{l:T 'Video'}" AutomationProperties.Name="{l:T 'Video'}">
-              <d:JGIcon IsFilled="True" Data="{x:Static d:JGSolidIcons.KindVideo}" />
+              <d:JGIcon Data="{x:Static d:JGGlyphs.KindVideo}" />
             </ToggleButton>
             <ToggleButton Name="PhotoIcon" Theme="{StaticResource JG.iconToggle}" ToolTip.Tip="{l:T 'Photo'}" AutomationProperties.Name="{l:T 'Photo'}">
-              <d:JGIcon IsFilled="True" Data="{x:Static d:JGSolidIcons.KindPhoto}" />
+              <d:JGIcon Data="{x:Static d:JGGlyphs.KindPhoto}" />
             </ToggleButton>
             <ToggleButton Name="AudioIcon" Theme="{StaticResource JG.iconToggle}" ToolTip.Tip="{l:T 'Audio'}" AutomationProperties.Name="{l:T 'Audio'}">
-              <d:JGIcon IsFilled="True" Data="{x:Static d:JGSolidIcons.KindAudio}" />
+              <d:JGIcon Data="{x:Static d:JGGlyphs.KindAudio}" />
             </ToggleButton>
           </StackPanel>
         </Border>
@@ -66,10 +66,10 @@
         <!-- Grid or list (MAC-041): joined icon toggles, the chosen one inverted. -->
         <StackPanel Name="ViewModes" Orientation="Horizontal" Spacing="{x:Static d:JGSpacing.Xxs}" VerticalAlignment="Center">
           <ToggleButton Name="GridModeButton" Theme="{StaticResource JG.iconToggle}" ToolTip.Tip="{l:T 'as Grid'}" AutomationProperties.Name="{l:T 'as Grid'}">
-            <d:JGIcon IsFilled="True" Data="{x:Static d:JGCustomIcons.ViewGrid}" />
+            <d:JGIcon Data="{x:Static d:JGGlyphs.ViewGrid}" />
           </ToggleButton>
           <ToggleButton Name="ListModeButton" Theme="{StaticResource JG.iconToggle}" ToolTip.Tip="{l:T 'as List'}" AutomationProperties.Name="{l:T 'as List'}">
-            <d:JGIcon IsFilled="True" Data="{x:Static d:JGCustomIcons.ViewList}" />
+            <d:JGIcon Data="{x:Static d:JGGlyphs.ViewList}" />
           </ToggleButton>
         </StackPanel>
         <d:JGSlider Name="SizeSlider"

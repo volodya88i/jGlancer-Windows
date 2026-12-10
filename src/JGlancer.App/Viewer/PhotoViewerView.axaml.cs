@@ -4,6 +4,7 @@ using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using JGlancer.Core.Localization;
@@ -23,6 +24,7 @@ internal sealed partial class PhotoViewerView : UserControl
     private readonly SwipePager _pager = new();
     private readonly DispatcherTimer _hudTimer;
     private readonly FilmstripRevealer _filmstrip;
+    private readonly PhotoTextBar _textBar = new();
     private PhotoViewerModel? _model;
     private bool _isHudVisible = true;
     private Point? _lastPointer;
@@ -36,6 +38,11 @@ internal sealed partial class PhotoViewerView : UserControl
         _filmstrip = new FilmstripRevealer(FilmstripToggle, FilmstripToggleGlyph, FilmstripPanel, Strip);
 
         TopBar.BackRequested += (_, _) => LibraryRequested?.Invoke(this, EventArgs.Empty);
+        TextButton.Click += (_, _) => SetTextMode(!_isTextMode);
+        _textBar.CopyRequested += async (_, _) => await CopyTextAsync();
+        _textBar.CloseRequested += (_, _) => SetTextMode(false);
+        Grid.SetRow(_textBar.View, 1);
+        Hud.Children.Add(_textBar.View);
         RotateLeftButton.Click += (_, _) => _model?.Rotate(-1);
         RotateRightButton.Click += (_, _) => _model?.Rotate(1);
         FitButton.Click += (_, _) => Canvas.Zoom(ZoomCommand.Fit);
@@ -106,6 +113,7 @@ internal sealed partial class PhotoViewerView : UserControl
         StopAnimation();
         _hudTimer.Stop();
         _filmstrip.Detach();
+        SetTextMode(false);
         Cursor = null;
         base.OnDetachedFromVisualTree(e);
     }
@@ -192,9 +200,16 @@ internal sealed partial class PhotoViewerView : UserControl
         PreviousButton.IsVisible = model.CanMove(-1);
         NextButton.IsVisible = model.CanMove(1);
         FailedMessage.IsVisible = model.Failed;
+        if (_isTextMode)
+        {
+            ReadText();
+        }
         DownloadingText.IsVisible = model.IsDownloading && model.Picture is null;
         _filmstrip.SetAvailable(model.Count > 1);
     }
+
+    /// <summary><c>--photo-text</c>: text mode on, the words over the photo and the card, for a snapshot.</summary>
+    internal void ShowTextPanelInWindow() => SetTextMode(true);
 
     private void Page(int offset)
     {
@@ -206,6 +221,11 @@ internal sealed partial class PhotoViewerView : UserControl
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
+        if (_isTextMode && TextKey(e))
+        {
+            e.Handled = true;
+            return;
+        }
         var control = e.KeyModifiers == KeyModifiers.Control;
         var plain = e.KeyModifiers == KeyModifiers.None;
         ZoomCommand? zoom = !control ? null : e.Key switch
@@ -272,8 +292,8 @@ internal sealed partial class PhotoViewerView : UserControl
     private void HideHud()
     {
         _hudTimer.Stop();
-        // The filmstrip stays while the pointer is on it.
-        if (_filmstrip.KeepsChrome)
+        // The filmstrip stays while the pointer is on it; the text card while text is shown.
+        if (_filmstrip.KeepsChrome || _isTextMode)
         {
             return;
         }
@@ -285,4 +305,121 @@ internal sealed partial class PhotoViewerView : UserControl
 
     /// <summary>Shows the filmstrip and keeps it (developer snapshots).</summary>
     public void PinFilmstrip() => _filmstrip.Pin();
+
+    // MARK: Text on the photo (W-128)
+
+    private bool _isTextMode;
+    private string? _textPath;
+    private int _textReading;
+
+    /// <summary>
+    /// Text mode: the text button lit, the words over the photo to select and copy, the card at the top right, the HUD
+    /// kept. It stays on from photo to photo until it is turned off or the viewer closes.
+    /// </summary>
+    private void SetTextMode(bool on)
+    {
+        if (on == _isTextMode)
+        {
+            return;
+        }
+        _isTextMode = on;
+        TextButton.Classes.Set("on", on);
+        _textBar.View.IsVisible = on;
+        _textPath = null;
+        _textReading++;
+        Canvas.Text = null;
+        if (on)
+        {
+            ShowHud();
+            ReadText(again: true);
+        }
+        else
+        {
+            _hudTimer.Stop();
+            _hudTimer.Start();
+        }
+    }
+
+    /// <summary>Reads the photo shown, unless it is the one read last (<paramref name="again"/>: in any case).</summary>
+    private async void ReadText(bool again = false)
+    {
+        var path = _model is { Failed: false, Current: { } asset } ? asset.Path : null;
+        if (!again && string.Equals(path, _textPath, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+        _textPath = path;
+        var reading = ++_textReading;
+        Canvas.Text = null;
+        _textBar.ShowReading();
+        Core.TextRecognition.RecognizedText? text = null;
+        var readable = false;
+        if (path is not null)
+        {
+            try
+            {
+                text = await PhotoText.ReadAsync(path);
+                readable = true;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+            }
+        }
+        if (reading != _textReading)
+        {
+            return;
+        }
+        if (text is { Lines.Count: > 0 })
+        {
+            var selection = new Core.TextRecognition.TextSelection(text);
+            Canvas.Text = selection;
+            _textBar.ShowText(selection);
+            return;
+        }
+        var why = readable ? await PhotoText.NothingAsync(text, brief: false) : L.T("Can't read this photo");
+        if (reading == _textReading)
+        {
+            _textBar.ShowNothing(why);
+        }
+    }
+
+    /// <summary>The selection, or all the text when nothing is selected, onto the clipboard.</summary>
+    private async Task CopyTextAsync()
+    {
+        if (Canvas.Text is not { } text || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard)
+        {
+            return;
+        }
+        await clipboard.SetTextAsync(text.HasSelection ? text.SelectedText() : text.Text.Text);
+        _textBar.ShowCopied();
+    }
+
+    /// <summary>Ctrl+C copies, Ctrl+A selects all, Esc clears the selection, then leaves text mode (true when taken).</summary>
+    private bool TextKey(KeyEventArgs e)
+    {
+        var control = e.KeyModifiers == KeyModifiers.Control;
+        if (control && e.Key == Key.C && Canvas.Text is not null)
+        {
+            _ = CopyTextAsync();
+            return true;
+        }
+        if (control && e.Key == Key.A && Canvas.Text is { } all)
+        {
+            all.SelectAll();
+            return true;
+        }
+        if (e.KeyModifiers == KeyModifiers.None && e.Key == Key.Escape)
+        {
+            if (Canvas.Text is { HasSelection: true } selected)
+            {
+                selected.Clear();
+            }
+            else
+            {
+                SetTextMode(false);
+            }
+            return true;
+        }
+        return false;
+    }
 }

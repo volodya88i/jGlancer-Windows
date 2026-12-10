@@ -173,6 +173,9 @@ public static partial class JGMetrics
 
     public const double StatusBubbleTintOpacity = 0.9;
 
+    /// <summary>A problem in the status bubble is cut with "…" past this width (its tooltip tells more).</summary>
+    public const double StatusProblemMaxWidth = 560;
+
     /// <summary>Room the grid keeps below its last row for the status bubble (macOS: 28 + 16).</summary>
     public const double StatusBubbleClearance = StatusBubbleHeight + JGSpacing.M;
 
@@ -184,6 +187,42 @@ public static partial class JGMetrics
 
     /// <summary>Tooltips wrap at this width.</summary>
     public const double ToolTipMaxWidth = 320;
+
+    /// <summary>The gap between a control and its tooltip, which sits under it (JGStyles).</summary>
+    public const double ToolTipGap = 4;
+
+    /// <summary>The frame over the seek bar where the pointer rests (W-126) fits this box.</summary>
+    public const double ScrubFrameMaxWidth = 200;
+
+    /// <inheritdoc cref="ScrubFrameMaxWidth"/>
+    public const double ScrubFrameMaxHeight = 140;
+
+    /// <summary>Seconds the pointer rests on the seek bar before the exact frame replaces the keyframe before it.</summary>
+    public const double ScrubFrameExactDelay = 0.12;
+
+    /// <summary>Seconds the frame reader stays open after the pointer left the seek bar, for its return.</summary>
+    public const double ScrubFrameKeepOpen = 2;
+
+    /// <summary>Seconds the pointer stays on a video's tile before its frames are read (W-127): passing over costs nothing.</summary>
+    public const double TileScrubDelay = 0.2;
+
+    /// <summary>The bar along a scrubbed tile's bottom that shows where in the video the frame is.</summary>
+    public const double TileScrubLineHeight = 5;
+
+    /// <summary>
+    /// The text on a photo (W-128): every word under a faint accent wash, the selected ones under a stronger one; each
+    /// box grows by this share of its height on every side and rounds its corners as much.
+    /// </summary>
+    public const double PhotoTextWashOpacity = 0.16;
+
+    /// <inheritdoc cref="PhotoTextWashOpacity"/>
+    public const double PhotoTextSelectionOpacity = 0.45;
+
+    /// <inheritdoc cref="PhotoTextWashOpacity"/>
+    public const double PhotoTextPadding = 0.15;
+
+    /// <summary>The width of the photo viewer's text card (W-128).</summary>
+    public const double PhotoTextPanelWidth = 360;
 
     /// <summary>The key and tempo panel's − and + buttons; Reset below them is as wide as both ("Сбросить" fits).</summary>
     public const double MusicStepWidth = 40;
@@ -241,4 +280,7 @@ public static partial class JGMetrics
 
     /// <summary>Names fade in this long, starting a third of it after the panel starts to open; they fade out in half of it.</summary>
     public const double SidebarLabelFade = 0.18;
+
+    /// <summary>Buttons, chips and rows fade to their hover and chosen colors this fast (DESIGN.md §9).</summary>
+    public static readonly TimeSpan HoverFade = TimeSpan.FromSeconds(0.12);
 }

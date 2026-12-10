@@ -43,6 +43,7 @@ internal sealed partial class SettingsWindow : Window
     private readonly StackPanel _sections = new() { Spacing = JGSpacing.Xxs, Margin = new Thickness(JGSpacing.Xs, JGSpacing.S + JGSpacing.Xs, JGSpacing.Xs, JGSpacing.Xs) };
     private readonly StackPanel _page = new() { Spacing = JGSpacing.L, Margin = new Thickness(JGSpacing.L) };
     private SettingsSection _section;
+    private ScrollViewer? _content;
 
     // The XAML-less window needs no loader; the app always passes its parts.
     public SettingsWindow(LibraryModel library, OpenWithStore openWith, SettingsSection section = SettingsSection.General)
@@ -63,7 +64,7 @@ internal sealed partial class SettingsWindow : Window
         sidebar.Bind(Border.BackgroundProperty, sidebar.GetResourceObservable(JGColor.BgPanel.ResourceKey));
         var hairline = new Border { Width = JGMetrics.OutlineWidth };
         hairline.Bind(Border.BackgroundProperty, hairline.GetResourceObservable(JGColor.LineHair.ResourceKey));
-        var content = new ScrollViewer { Content = _page, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+        var content = _content = new ScrollViewer { Content = _page, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
         var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*") };
         Grid.SetColumn(hairline, 1);
         Grid.SetColumn(content, 2);
@@ -98,6 +99,7 @@ internal sealed partial class SettingsWindow : Window
 
     public void Show(SettingsSection section)
     {
+        var turning = section != _section && IsVisible;
         _section = section;
         _sections.Children.Clear();
         foreach (var item in Enum.GetValues<SettingsSection>())
@@ -109,7 +111,7 @@ internal sealed partial class SettingsWindow : Window
             }
             row.Classes.Set("selected", item == section);
             var label = SettingsUi.Text(SectionTitle(item), "body", item == section ? JGColor.TextPrimary : JGColor.TextSecondary);
-            var glyph = new JGIcon { Data = SectionIcon(item), IsFilled = true, VerticalAlignment = VerticalAlignment.Center };
+            var glyph = new JGIcon { Data = SectionIcon(item), VerticalAlignment = VerticalAlignment.Center };
             glyph.Bind(JGIcon.ForegroundProperty, glyph.GetResourceObservable((item == section ? JGColor.TextPrimary : JGColor.TextSecondary).ResourceKey));
             row.Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = JGSpacing.Xs, Children = { glyph, label } };
             AutomationProperties.SetName(row, SectionTitle(item));
@@ -118,6 +120,12 @@ internal sealed partial class SettingsWindow : Window
             _sections.Children.Add(row);
         }
         Rebuild();
+        if (turning)
+        {
+            // Another section: from its top, its rows coming up into place.
+            _content?.Offset = default;
+            Support.Animate.Appear(_page, dy: JGSpacing.Xs);
+        }
     }
 
     private void Rebuild()
@@ -149,13 +157,13 @@ internal sealed partial class SettingsWindow : Window
 
     private static string SectionIcon(SettingsSection section) => section switch
     {
-        SettingsSection.General => JGSolidIcons.General,
-        SettingsSection.Appearance => JGSolidIcons.Appearance,
-        SettingsSection.Library => JGSolidIcons.Library,
-        SettingsSection.Playback => JGSolidIcons.Playback,
-        SettingsSection.EditWith => JGSolidIcons.EditWith,
-        SettingsSection.Windows => JGSolidIcons.WindowsSection,
-        _ => JGSolidIcons.Shortcuts,
+        SettingsSection.General => JGGlyphs.General,
+        SettingsSection.Appearance => JGGlyphs.Appearance,
+        SettingsSection.Library => JGGlyphs.Library,
+        SettingsSection.Playback => JGGlyphs.Playback,
+        SettingsSection.EditWith => JGGlyphs.EditWith,
+        SettingsSection.Windows => JGGlyphs.WindowsSection,
+        _ => JGGlyphs.Shortcuts,
     };
 
     private AppSettings S => _store.Settings;
@@ -266,11 +274,11 @@ internal sealed partial class SettingsWindow : Window
         foreach (var root in _library.Roots)
         {
             var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = JGSpacing.Xs, MinHeight = JGMetrics.ControlHeightCompact };
-            var glyph = new JGIcon { Data = JGIconData.HardDrive, VerticalAlignment = VerticalAlignment.Center };
+            var glyph = new JGIcon { Data = JGGlyphs.HardDrive, VerticalAlignment = VerticalAlignment.Center };
             glyph.Bind(JGIcon.ForegroundProperty, glyph.GetResourceObservable(JGColor.TextSecondary.ResourceKey));
             var path = SettingsUi.Text(root.Path);
             path.TextTrimming = Avalonia.Media.TextTrimming.PrefixCharacterEllipsis;
-            var remove = SettingsUi.IconButton(JGIconData.X, L.T("Remove from Library"), async () =>
+            var remove = SettingsUi.IconButton(JGGlyphs.X, L.T("Remove from Library"), async () =>
             {
                 if (await ConfirmDialog.ShowAsync(this, L.T("Remove “{0}” from the library?", Path.GetFileName(root.Path.TrimEnd('\\')) is { Length: > 0 } name ? name : root.Path),
                     L.T("Files stay where they are."), L.T("Remove")))
@@ -293,7 +301,7 @@ internal sealed partial class SettingsWindow : Window
                 continue;
             }
             var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = JGSpacing.Xs, MinHeight = JGMetrics.ControlHeightCompact };
-            var glyph = new JGIcon { Data = JGIconData.Folder, VerticalAlignment = VerticalAlignment.Center };
+            var glyph = new JGIcon { Data = JGGlyphs.Folder, VerticalAlignment = VerticalAlignment.Center };
             glyph.Bind(JGIcon.ForegroundProperty, glyph.GetResourceObservable(JGColor.TextTertiary.ResourceKey));
             var name = SettingsUi.Text(L.T("Hidden: {0}", string.Join(" › ", folderPath.Select(f => f.Name))), "body", JGColor.TextSecondary);
             name.TextTrimming = Avalonia.Media.TextTrimming.PrefixCharacterEllipsis;
@@ -486,7 +494,7 @@ internal sealed partial class SettingsWindow : Window
         ToolTip.SetTip(name, app.Path);
         Grid.SetColumn(name, 1);
         row.Children.Add(name);
-        var star = SettingsUi.IconButton(JGIconData.Star, L.T("Primary App"), () =>
+        var star = SettingsUi.IconButton(JGGlyphs.Star, L.T("Primary App"), () =>
         {
             _openWith.Update(s => s.SetPrimary(app.Path, kind));
             Rebuild();
@@ -495,7 +503,7 @@ internal sealed partial class SettingsWindow : Window
         star.Classes.Set("on", isPrimary);
         Grid.SetColumn(star, 2);
         row.Children.Add(star);
-        var remove = SettingsUi.IconButton(JGIconData.X, L.T("Remove"), () =>
+        var remove = SettingsUi.IconButton(JGGlyphs.X, L.T("Remove"), () =>
         {
             _openWith.Update(s => s.Remove(app.Path, kind));
             Rebuild();

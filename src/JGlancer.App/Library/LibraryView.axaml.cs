@@ -83,7 +83,13 @@ internal sealed partial class LibraryView : UserControl
     public Func<IReadOnlyList<string>, string, bool, Task>? DropFiles
     {
         get => Sidebar.DropFiles;
-        set => Sidebar.DropFiles = value;
+        set
+        {
+            Sidebar.DropFiles = value;
+            // The list's folder rows take files too.
+            PrimaryPane.List.DropFiles = value;
+            _secondPane?.List.DropFiles = value;
+        }
     }
 
     private Func<string, string, Task<string?>>? _renameFile;
@@ -171,6 +177,7 @@ internal sealed partial class LibraryView : UserControl
         pane.FilesDropped += (_, files) => FilesDropped?.Invoke(this, files);
         pane.Activated += (_, _) => Activate(pane);
         pane.RenameFile = _renameFile;
+        pane.List.DropFiles = Sidebar.DropFiles;
         pane.ShowMessage = _showMessage;
     }
 

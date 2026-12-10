@@ -19,7 +19,7 @@
       <Border CornerRadius="{StaticResource JG.radius.small}" ClipToBounds="True" Background="{DynamicResource JG.bg.base}"
               Width="{x:Static d:JGMetrics.NowPlayingCoverSide}" Height="{x:Static d:JGMetrics.NowPlayingCoverSide}">
         <Panel>
-          <d:JGIcon Data="{x:Static d:JGIconData.AudioLines}" HorizontalAlignment="Center" VerticalAlignment="Center"
+          <d:JGIcon Data="{x:Static d:JGGlyphs.AudioLines}" HorizontalAlignment="Center" VerticalAlignment="Center"
                     Foreground="{DynamicResource JG.text.tertiary}" />
           <l:SafeImage Name="CoverImage" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" />
         </Panel>
@@ -28,7 +28,7 @@
         <TextBlock Name="TitleText" Classes="body" Foreground="{DynamicResource JG.text.primary}" TextTrimming="CharacterEllipsis" />
         <Button Name="FolderButton" Classes="tertiary" Padding="0" HorizontalAlignment="Left" MinHeight="0">
           <StackPanel Orientation="Horizontal" Spacing="{x:Static d:JGSpacing.Xxs}">
-            <d:JGIcon Data="{x:Static d:JGIconData.Folder}" Foreground="{DynamicResource JG.text.tertiary}"
+            <d:JGIcon Data="{x:Static d:JGGlyphs.Folder}" Foreground="{DynamicResource JG.text.tertiary}"
                       Width="{x:Static d:JGMetrics.IconSizeSmall}" Height="{x:Static d:JGMetrics.IconSizeSmall}" VerticalAlignment="Center" />
             <TextBlock Name="FolderText" Classes="body" Foreground="{DynamicResource JG.text.secondary}"
                        TextTrimming="CharacterEllipsis" MaxWidth="{x:Static d:JGMetrics.NowPlayingTextWidth}" />
@@ -37,13 +37,13 @@
       </StackPanel>
       <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="{x:Static d:JGSpacing.Xxs}" VerticalAlignment="Center">
         <Button Name="PreviousButton" Classes="viewer" ToolTip.Tip="{l:T 'Previous'}" AutomationProperties.Name="{l:T 'Previous'}">
-          <d:JGIcon IsFilled="True" Data="{x:Static d:JGCustomIcons.PreviousFilled}" />
+          <d:JGIcon Data="{x:Static d:JGGlyphs.Previous}" />
         </Button>
         <Button Name="PlayButton" Classes="viewer">
-          <d:JGIcon Name="PlayGlyph" IsFilled="True" Data="{x:Static d:JGCustomIcons.PlayFilled}" />
+          <d:JGIcon Name="PlayGlyph" Data="{x:Static d:JGGlyphs.Play}" />
         </Button>
         <Button Name="NextButton" Classes="viewer" ToolTip.Tip="{l:T 'Next'}" AutomationProperties.Name="{l:T 'Next'}">
-          <d:JGIcon IsFilled="True" Data="{x:Static d:JGCustomIcons.NextFilled}" />
+          <d:JGIcon Data="{x:Static d:JGGlyphs.Next}" />
         </Button>
       </StackPanel>
       <TextBlock Name="TimeText" Grid.Column="3" Classes="mono besideIcons" Foreground="{DynamicResource JG.text.secondary}" VerticalAlignment="Center" />
@@ -56,22 +56,22 @@
         </Panel>
       </Button>
       <Button Name="MuteButton" Grid.Column="6" Classes="viewer">
-        <d:JGIcon Name="MuteGlyph" IsFilled="True" Data="{x:Static d:JGSolidIcons.Volume}" />
+        <d:JGIcon Name="MuteGlyph" Data="{x:Static d:JGGlyphs.Volume}" />
       </Button>
       <d:JGSlider Name="VolumeSlider" Grid.Column="7" Width="{x:Static d:JGMetrics.VolumeSliderWidth}" Minimum="0" Maximum="100"
                        SmallChange="10" VerticalAlignment="Center" AutomationProperties.Name="{l:T 'Volume'}" />
       <!-- Loop and Play Next, as in the big player; this player's own, never saved (MAC-028). -->
       <StackPanel Grid.Column="8" Orientation="Horizontal" Spacing="{x:Static d:JGSpacing.Xxs}" VerticalAlignment="Center">
         <Button Name="LoopButton" Classes="viewer" ToolTip.Tip="{l:T 'Loop'}" AutomationProperties.Name="{l:T 'Loop'}">
-          <d:JGIcon IsFilled="True" Data="{x:Static d:JGSolidIcons.Loop}" />
+          <d:JGIcon Data="{x:Static d:JGGlyphs.Loop}" />
         </Button>
         <Button Name="PlayNextButton" Classes="viewer" ToolTip.Tip="{l:T 'Play Next'}" AutomationProperties.Name="{l:T 'Play Next'}">
-          <d:JGIcon IsFilled="True" Data="{x:Static d:JGSolidIcons.PlayNext}" />
+          <d:JGIcon Data="{x:Static d:JGGlyphs.PlayNext}" />
         </Button>
       </StackPanel>
       <Button Name="CloseButton" Grid.Column="9" Classes="icon"
               ToolTip.Tip="{l:T 'Close Mini Player'}" AutomationProperties.Name="{l:T 'Close Mini Player'}">
-        <d:JGIcon Data="{x:Static d:JGIconData.X}" />
+        <d:JGIcon Data="{x:Static d:JGGlyphs.X}" />
       </Button>
     </Grid>
   </Border>

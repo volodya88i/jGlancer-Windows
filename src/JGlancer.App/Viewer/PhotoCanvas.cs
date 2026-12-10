@@ -23,7 +23,7 @@ internal enum ZoomCommand
 /// horizontal wheel turns pages (FEATURES §4.1). 100 % is one photo pixel per device pixel. View rotation in quarter
 /// turns. One control, drawn directly: no image control per photo.
 /// </summary>
-internal sealed class PhotoCanvas : Control
+internal sealed partial class PhotoCanvas : Control
 {
     private const double KeyZoomStep = 1.25;
     private const double WheelZoomStep = 1.1;
@@ -265,6 +265,7 @@ internal sealed class PhotoCanvas : Control
         {
             // An animated GIF or PNG draws its current frame in the picture's place (MAC-039).
             Draw(context, AnimationFrame is { } frame ? picture with { Bitmap = frame } : picture, _turns, _center + new Vector(offset, 0), _scale);
+            DrawText(context);
         }
         if (Pager?.Neighbor is { } neighbor && neighbor != 0 && Neighbor(neighbor) is { } next)
         {
@@ -313,6 +314,10 @@ internal sealed class PhotoCanvas : Control
             return;
         }
         Focus();
+        if (PressText(e, point.Position))
+        {
+            return;
+        }
         if (e.ClickCount == 2)
         {
             // Double-click: fit ↔ 100 % at the pointer.
@@ -340,6 +345,10 @@ internal sealed class PhotoCanvas : Control
     {
         base.OnPointerMoved(e);
         Activity?.Invoke(this, EventArgs.Empty);
+        if (MoveText(e.GetPosition(this)))
+        {
+            return;
+        }
         if (_dragStart is not { } start)
         {
             return;
@@ -381,12 +390,14 @@ internal sealed class PhotoCanvas : Control
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
+        EndTextDrag(e.Pointer);
         EndDrag(e.Pointer);
     }
 
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
         base.OnPointerCaptureLost(e);
+        _isSelectingText = false;
         if (_isSwiping)
         {
             Pager?.End();

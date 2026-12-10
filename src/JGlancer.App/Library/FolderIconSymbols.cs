@@ -3,25 +3,26 @@ using JGlancer.Design;
 namespace JGlancer.App.Library;
 
 /// <summary>
-/// The symbols a library folder's icon can be (macOS D-129): the Lucide icons closest to the Mac's 48 SF Symbols, in its
-/// order — drives and folders, places, media, music, marks, nature, travel, people and things. Stored by Lucide name.
+/// The symbols a library folder's icon can be (macOS D-129): the icons closest to the Mac's 48 SF Symbols, in its order —
+/// drives and folders, places, media, music, marks, nature, travel, people and things — drawn from the app's icons
+/// (W-122). Stored by these names (Lucide's, the first set's), which stay so that chosen icons keep working.
 /// </summary>
 internal static class FolderIconSymbols
 {
     public static IReadOnlyList<(string Name, string Data)> All { get; } =
     [
-        ("hard-drive", JGIconData.HardDrive), ("server", JGIconData.Server), ("folder", JGIconData.Folder), ("inbox", JGIconData.Inbox),
-        ("archive", JGIconData.Archive), ("package", JGIconData.Package), ("house", JGIconData.House), ("monitor", JGIconData.Monitor),
-        ("laptop", JGIconData.Laptop), ("cloud", JGIconData.Cloud), ("image", JGIconData.Image), ("images", JGIconData.Images),
-        ("camera", JGIconData.Camera), ("aperture", JGIconData.Aperture), ("film", JGIconData.Film), ("video", JGIconData.Video),
-        ("tv", JGIconData.Tv), ("music", JGIconData.Music), ("list-music", JGIconData.ListMusic), ("headphones", JGIconData.Headphones),
-        ("guitar", JGIconData.Guitar), ("piano", JGIconData.Piano), ("mic", JGIconData.Mic), ("audio-waveform", JGIconData.AudioWaveform),
-        ("star", JGIconData.Star), ("heart", JGIconData.Heart), ("bookmark", JGIconData.Bookmark), ("tag", JGIconData.Tag),
-        ("flag", JGIconData.Flag), ("zap", JGIconData.Zap), ("flame", JGIconData.Flame), ("sparkles", JGIconData.Sparkles),
-        ("leaf", JGIconData.Leaf), ("sun", JGIconData.Sun), ("moon", JGIconData.Moon), ("cloud-sun", JGIconData.CloudSun),
-        ("snowflake", JGIconData.Snowflake), ("plane", JGIconData.Plane), ("car", JGIconData.Car), ("globe", JGIconData.Globe),
-        ("map", JGIconData.Map), ("user", JGIconData.User), ("users", JGIconData.Users), ("paw-print", JGIconData.PawPrint),
-        ("gamepad-2", JGIconData.Gamepad2), ("palette", JGIconData.Palette), ("book", JGIconData.Book), ("gift", JGIconData.Gift),
+        ("hard-drive", JGGlyphs.HardDrive), ("server", JGGlyphs.Server), ("folder", JGGlyphs.Folder), ("inbox", JGGlyphs.Inbox),
+        ("archive", JGGlyphs.Archive), ("package", JGGlyphs.Package), ("house", JGGlyphs.House), ("monitor", JGGlyphs.Monitor),
+        ("laptop", JGGlyphs.Laptop), ("cloud", JGGlyphs.Cloud), ("image", JGGlyphs.Image), ("images", JGGlyphs.Images),
+        ("camera", JGGlyphs.Camera), ("aperture", JGGlyphs.Aperture), ("film", JGGlyphs.Film), ("video", JGGlyphs.Video),
+        ("tv", JGGlyphs.Tv), ("music", JGGlyphs.Music), ("list-music", JGGlyphs.ListMusic), ("headphones", JGGlyphs.Headphones),
+        ("guitar", JGGlyphs.Guitar), ("piano", JGGlyphs.Piano), ("mic", JGGlyphs.Mic), ("audio-waveform", JGGlyphs.AudioWaveform),
+        ("star", JGGlyphs.Star), ("heart", JGGlyphs.Heart), ("bookmark", JGGlyphs.Bookmark), ("tag", JGGlyphs.Tag),
+        ("flag", JGGlyphs.Flag), ("zap", JGGlyphs.Zap), ("flame", JGGlyphs.Flame), ("sparkles", JGGlyphs.Sparkles),
+        ("leaf", JGGlyphs.Leaf), ("sun", JGGlyphs.Sun), ("moon", JGGlyphs.Moon), ("cloud-sun", JGGlyphs.CloudSun),
+        ("snowflake", JGGlyphs.Snowflake), ("plane", JGGlyphs.Plane), ("car", JGGlyphs.Car), ("globe", JGGlyphs.Globe),
+        ("map", JGGlyphs.Map), ("user", JGGlyphs.User), ("users", JGGlyphs.Users), ("paw-print", JGGlyphs.PawPrint),
+        ("gamepad-2", JGGlyphs.Gamepad2), ("palette", JGGlyphs.Palette), ("book", JGGlyphs.Book), ("gift", JGGlyphs.Gift),
     ];
 
     /// <summary>The path data of a stored symbol name; null for a name this app does not know.</summary>

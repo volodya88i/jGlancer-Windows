@@ -42,6 +42,7 @@ internal sealed partial class LibraryList : Control, ILogicalScrollable
         ClipToBounds = true;
         RenderOptions.SetBitmapInterpolationMode(this, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
         _rowRefresh = new DispatcherTimer(TimeSpan.FromMilliseconds(500), DispatcherPriority.Background, (_, _) => RefreshRows());
+        AttachDrop();
     }
 
     /// <summary>A right click on a file row (its asset id; the selection already holds it): the window shows the actions.</summary>

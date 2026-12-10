@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Threading.Channels;
+using JGlancer.Core.Store;
 
 namespace JGlancer.Core.Scanning;
 
@@ -14,6 +15,8 @@ public sealed class FolderWatcher(TimeSpan? latency = null)
     /// <summary>Events closer together than this are delivered as one batch.</summary>
     public TimeSpan Latency { get; } = latency ?? TimeSpan.FromMilliseconds(500);
 
+    private static bool IsDirectory(string path) => Directory.Exists(LibraryPaths.ForFileSystem(path));
+
     /// <summary>Batches of events below <paramref name="path"/> until <paramref name="cancellation"/> fires.</summary>
     public async IAsyncEnumerable<IReadOnlyList<FileSystemEvent>> Events(string path, [EnumeratorCancellation] CancellationToken cancellation = default)
     {
@@ -26,10 +29,10 @@ public sealed class FolderWatcher(TimeSpan? latency = null)
                 | NotifyFilters.Attributes, // a cloud file downloaded or sent back (MAC-040)
         };
         void Post(FileSystemEvent e) => channel.Writer.TryWrite(e);
-        watcher.Created += (_, e) => Post(new FileSystemEvent(FileSystemChange.Created, e.FullPath, IsDirectory: Directory.Exists(e.FullPath)));
-        watcher.Changed += (_, e) => Post(new FileSystemEvent(FileSystemChange.Changed, e.FullPath, IsDirectory: Directory.Exists(e.FullPath)));
+        watcher.Created += (_, e) => Post(new FileSystemEvent(FileSystemChange.Created, e.FullPath, IsDirectory: IsDirectory(e.FullPath)));
+        watcher.Changed += (_, e) => Post(new FileSystemEvent(FileSystemChange.Changed, e.FullPath, IsDirectory: IsDirectory(e.FullPath)));
         watcher.Deleted += (_, e) => Post(new FileSystemEvent(FileSystemChange.Deleted, e.FullPath));
-        watcher.Renamed += (_, e) => Post(new FileSystemEvent(FileSystemChange.Renamed, e.FullPath, e.OldFullPath, Directory.Exists(e.FullPath)));
+        watcher.Renamed += (_, e) => Post(new FileSystemEvent(FileSystemChange.Renamed, e.FullPath, e.OldFullPath, IsDirectory(e.FullPath)));
         watcher.Error += (_, _) => Post(new FileSystemEvent(FileSystemChange.Overflow, path));
         watcher.EnableRaisingEvents = true;
 

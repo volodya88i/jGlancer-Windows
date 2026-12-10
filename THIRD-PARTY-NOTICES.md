@@ -9,7 +9,7 @@ and About box, W12).
 | [Inter](https://rsms.me/inter/) via Avalonia.Fonts.Inter | Body text | SIL Open Font License 1.1 |
 | [Unbounded](https://github.com/googlefonts/unbounded) | Display and heading text | SIL Open Font License 1.1 — `src/JGlancer.Design/Assets/Fonts/Unbounded-OFL.txt` |
 | [JetBrains Mono](https://www.jetbrains.com/lp/mono/) 2.304 | Numbers, sizes, time codes | SIL Open Font License 1.1 — `src/JGlancer.Design/Assets/Fonts/JetBrainsMono-OFL.txt` |
-| [Lucide](https://lucide.dev) 1.55 | Icons (path data in `JGIconData.g.cs`) | ISC, some icons MIT (Feather) — `src/JGlancer.Design/Icons/Lucide-LICENSE.txt` |
+| [Material Symbols](https://github.com/google/material-design-icons) 0.50.0 (Sharp, filled, weight 500) | The icons (path data in `JGGlyphs.g.cs`, sources in `tools/JGlancer.Tools/IconPacks/app`) | Apache-2.0 — `src/JGlancer.App/Licenses/Apache-2.0.txt` |
 | [Microsoft.Data.Sqlite](https://github.com/dotnet/efcore) with SQLitePCLRaw | Library database | MIT / Apache-2.0 |
 | [SQLite](https://sqlite.org) 3.53 (e_sqlite3.dll) | Library database engine | Public domain |
 | [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) | View-models | MIT |

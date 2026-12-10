@@ -17,6 +17,7 @@ internal sealed partial class SidebarView : UserControl
         InitializeComponent();
         AddButton.Click += async (_, _) => await AddFolderAsync();
         Rows.KeyDown += OnRowsKeyDown;
+        Rows.ContainerPrepared += OnRowPrepared;
         DragDrop.SetAllowDrop(Rows, true);
         Rows.AddHandler(DragDrop.DragOverEvent, OnDragOver);
         // Leaving one row for the next raises a leave too: only leaving the list clears the mark (it flickered).
@@ -78,17 +79,9 @@ internal sealed partial class SidebarView : UserControl
         return (button, Core.Store.LibraryPaths.Absolute(root.Path, folder.RelativePath));
     }
 
-    private static List<string> DroppedFiles(DragEventArgs e) =>
-        e.DataTransfer.TryGetFiles()?.OfType<Avalonia.Platform.Storage.IStorageFile>()
-            .Select(file => Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(file))
-            .OfType<string>()
-            .ToList() ?? [];
+    private static List<string> DroppedFiles(DragEventArgs e) => FileDrops.Files(e);
 
-    /// <summary>As Explorer: Ctrl copies, Shift moves; otherwise a move on the same drive and a copy to another.</summary>
-    private static bool Copies(DragEventArgs e, List<string> files, string folder) =>
-        e.KeyModifiers.HasFlag(KeyModifiers.Control)
-        || (!e.KeyModifiers.HasFlag(KeyModifiers.Shift)
-            && !string.Equals(Path.GetPathRoot(files[0]), Path.GetPathRoot(folder), StringComparison.OrdinalIgnoreCase));
+    private static bool Copies(DragEventArgs e, List<string> files, string folder) => FileDrops.Copies(e, files, folder);
 
     private void OnDragOver(object? sender, DragEventArgs e)
     {
@@ -219,13 +212,33 @@ internal sealed partial class SidebarView : UserControl
             shown.State.AlbumId is null ? shown.State.FolderId : null, _model.Indexer.OfflineRoots, _model.PinnedFolders.ToHashSet(),
             _model.HiddenFolders.ToHashSet());
         var icons = _model.RootIcons;
-        Rows.ItemsSource = rows.Select(row => row with
+        var listed = rows.Select(row => row with
         {
             Tip = IsCompact ? row.Name : null,
             CustomIcon = row.IsRoot && icons.TryGetValue(row.RootId, out var icon) ? icon : null,
         }).ToList();
+        var ids = listed.Select(row => row.Id).ToHashSet();
+        _newRows = _shownRows.Count > 0 && _shownCompact == IsCompact ? [.. ids.Except(_shownRows)] : null;
+        _shownRows = ids;
+        _shownCompact = IsCompact;
+        Rows.ItemsSource = listed;
         RebuildPins();
         RebuildAlbums();
+    }
+
+    private HashSet<long> _shownRows = [];
+    private bool _shownCompact;
+
+    /// <summary>The rows the last rebuild added (an unfolded folder's subfolders); null on the first one and on a fold.</summary>
+    private HashSet<long>? _newRows;
+
+    /// <summary>Rows that come with an unfolded folder fade in where they stand (sliding them would move the highlight).</summary>
+    private void OnRowPrepared(object? sender, ContainerPreparedEventArgs e)
+    {
+        if (_newRows is { Count: > 0 } added && e.Container.DataContext is SidebarRow row && added.Contains(row.Id))
+        {
+            Support.Animate.Appear(e.Container);
+        }
     }
 
     private async Task AddFolderAsync()

@@ -38,7 +38,7 @@ internal sealed partial class MainWindow
         view.CloseRequested += (_, _) => OnViewerClose();
         _compare = view;
         Body.Children.Add(view);
-        Library.IsVisible = false;
+        CoverLibrary(view);
     }
 
     /// <summary>Closes the compare view; the photo that was on the left, to select in the library.</summary>

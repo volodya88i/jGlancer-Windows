@@ -149,7 +149,11 @@ internal sealed class SizeMapCanvas : Control, IDisposable
         var scale = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
         var pixels = new PixelSize(Math.Max(1, (int)Math.Ceiling(size.Width * scale)), Math.Max(1, (int)Math.Ceiling(size.Height * scale)));
         _picture?.Dispose();
-        _picture = new RenderTargetBitmap(pixels, new Vector(96 * scale, 96 * scale));
+        // A picture of the screen's pixels at 96 dpi, drawn through an explicit scale: its Size is then its pixel
+        // size, so Render's source rectangle is the whole picture. At the screen's dpi its Size was in DIPs while
+        // DrawImage takes the source in pixels: at 125–150 % only the top-left part showed, enlarged, under outlines
+        // and hit-testing in their right places.
+        _picture = new RenderTargetBitmap(pixels, new Vector(96, 96));
         _renderedSize = size;
         _renderedScale = scale;
         _renderedTheme = ActualThemeVariant;
@@ -161,6 +165,7 @@ internal sealed class SizeMapCanvas : Control, IDisposable
         var fileInk = new SolidColorBrush(SizeMapPalette.FileInk(isDark));
         var fills = new Dictionary<(MediaKind, string), IBrush>();
         using var context = _picture.CreateDrawingContext();
+        using var scaled = context.PushTransform(Matrix.CreateScale(scale, scale));
         context.FillRectangle(gap, new Rect(size));
         var (tree, layout) = (_shown.Tree, _shown.Layout);
         foreach (var box in layout.Boxes)
@@ -251,8 +256,8 @@ internal sealed class SizeMapCanvas : Control, IDisposable
         {
             return;
         }
-        // While a new layout is being made (resizing), the last picture stretches to fill.
-        context.DrawImage(_picture, new Rect(_picture.Size), new Rect(size));
+        // While a new layout is being made (resizing), the last picture stretches to fill. The source is its pixels.
+        context.DrawImage(_picture, new Rect(0, 0, _picture.PixelSize.Width, _picture.PixelSize.Height), new Rect(size));
         if (_renderedScale != (TopLevel.GetTopLevel(this)?.RenderScaling ?? _renderedScale))
         {
             // Moved to a screen with another scaling: drawn again, sharp.

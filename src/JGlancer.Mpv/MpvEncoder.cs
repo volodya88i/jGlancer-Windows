@@ -8,7 +8,11 @@ namespace JGlancer.Mpv;
 public static class MpvEncoder
 {
     /// <summary>True when the input played to its end (or <c>end</c>) and the output was written.</summary>
-    public static async Task<bool> EncodeAsync(string input, string output, IEnumerable<(string Name, string Value)> options, CancellationToken cancellation)
+    /// <param name="progress">
+    /// How far the encoding is, 0…1, as it moves on (on mpv's event thread; only when the input's length is known).
+    /// </param>
+    public static async Task<bool> EncodeAsync(string input, string output, IEnumerable<(string Name, string Value)> options,
+        CancellationToken cancellation, Action<double>? progress = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         var finished = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -16,6 +20,18 @@ public static class MpvEncoder
             new (string Name, string Value)[] { ("o", output), ("keep-open", "no"), ("vid", "auto") }.Concat(options),
             withVideo: true);
         player.Ended += reason => finished.TrySetResult(reason == MpvEndReason.EndOfFile);
+        if (progress is not null)
+        {
+            var duration = 0d;
+            player.DurationChanged += length => duration = length;
+            player.TimeChanged += time =>
+            {
+                if (duration > 0)
+                {
+                    progress(Math.Clamp(time / duration, 0, 1));
+                }
+            };
+        }
         using var registration = cancellation.Register(() => finished.TrySetResult(false));
         player.Load(input);
         return await finished.Task.ConfigureAwait(false) && File.Exists(output);
