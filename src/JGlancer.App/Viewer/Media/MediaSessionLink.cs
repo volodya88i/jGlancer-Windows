@@ -23,7 +23,6 @@ internal sealed class MediaSessionLink : IDisposable
 
     private readonly AppServices _services;
     private MediaSession? _session;
-    private bool _isUnavailable;
     private MediaPlayback? _playback;
     private MediaSessionSong? _shown;
     private PlaybackItem? _coverItem;
@@ -39,18 +38,14 @@ internal sealed class MediaSessionLink : IDisposable
 
     private void Follow(MediaPlayback playback)
     {
-        if (playback.Kind != MediaKind.Audio || ReferenceEquals(playback, _playback) || Mpv.MpvPlayer.IsSilent || _isUnavailable)
+        if (playback.Kind != MediaKind.Audio || ReferenceEquals(playback, _playback) || Mpv.MpvPlayer.IsSilent)
         {
             return;
         }
         if (_session is null)
         {
+            // Returns at once: Windows opens the controls on the session's own thread (W-136).
             _session = MediaSession.Create();
-            if (_session is null)
-            {
-                _isUnavailable = true;
-                return;
-            }
             _session.ButtonPressed += button => Dispatcher.UIThread.Post(() => Press(button));
             _session.SeekRequested += seconds => Dispatcher.UIThread.Post(() => _playback?.Seek(seconds, exact: true));
         }

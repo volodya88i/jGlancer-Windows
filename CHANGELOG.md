@@ -3,6 +3,11 @@
 All notable changes to jGlancer for Windows. Versions are `major.minor.patch`: the minor number grows with new
 features or something removed, the patch number with fixes; the version changes with each published release.
 
+## 0.6.8 — 2026-12-11
+
+- Fixed: opening a song could freeze the app for good while Windows' media controls (or a taskbar add-on listing what
+  plays) did not answer; the song now plays at once and shows in Windows' controls when Windows is ready.
+
 ## 0.6.7 — 2026-12-11
 
 - New: the library can show its files in columns, as Finder's column view (View ▸ as Columns, Ctrl+Shift+3, or the new

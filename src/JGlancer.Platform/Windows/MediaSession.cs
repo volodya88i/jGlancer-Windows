@@ -29,12 +29,14 @@ public enum MediaSessionStatus
 public sealed record MediaSessionSong(string Title, string? Artist, string? Album, byte[]? Cover, bool HasPrevious, bool HasNext);
 
 /// <summary>
-/// The app's entry in Windows' media controls (System Media Transport Controls, W-129): the media flyout of the volume
+/// The app's entry in Windows' media controls (System Media Transport Controls, W-130): the media flyout of the volume
 /// keys, the lock screen, and every taskbar widget that lists what plays (as it lists Spotify's songs) show the song's
 /// title, artist, album and cover, its progress, and Play/Pause, Next, Previous and a seek bar that control it.
 /// The controls belong to a hidden window of its own on a thread of its own (its message loop; the Windows Runtime's
 /// multithreaded apartment), so they live as long as the app, whatever windows open and close; every call is queued to
-/// that thread. Hidden (<see cref="Hide"/>) the entry leaves Windows' lists.
+/// that thread. Hidden (<see cref="Hide"/>) the entry leaves Windows' lists. Nothing ever waits for that thread: Windows
+/// answers the first call from another process (its media service, and every shell add-on that lists what plays), and
+/// one that hangs must not freeze the player that started the song (W-136).
 /// </summary>
 [SupportedOSPlatform("windows")]
 public sealed unsafe partial class MediaSession : IDisposable
@@ -50,8 +52,9 @@ public sealed unsafe partial class MediaSession : IDisposable
 
     private readonly Thread _thread;
     private readonly ConcurrentQueue<Action> _work = new();
-    private readonly ManualResetEventSlim _started = new();
     private uint _threadId;
+    private int _disposed;
+    private int _ended;
     private nint _window;
     private ISystemMediaTransportControls? _controls;
     private ISystemMediaTransportControls2? _controls2;
@@ -65,20 +68,13 @@ public sealed unsafe partial class MediaSession : IDisposable
     {
         _thread = new Thread(Run) { IsBackground = true, Name = "jGlancer media session" };
         _thread.Start();
-        _started.Wait();
     }
 
-    /// <summary>A session, or null when Windows has no media controls for this app.</summary>
-    public static MediaSession? Create()
-    {
-        var session = new MediaSession();
-        if (session._controls is not null)
-        {
-            return session;
-        }
-        session.Dispose();
-        return null;
-    }
+    /// <summary>
+    /// A session, made on its own thread: returns at once. What is shown before Windows has opened the controls is
+    /// shown then; when Windows has no media controls for this app, the session does nothing.
+    /// </summary>
+    public static MediaSession Create() => new();
 
     /// <summary>A button was pressed in Windows' controls (or a media key Windows sent here). On a thread of Windows'.</summary>
     public event Action<MediaSessionButton>? ButtonPressed;
@@ -102,57 +98,77 @@ public sealed unsafe partial class MediaSession : IDisposable
 
     private void Post(Action action)
     {
-        if (_threadId == 0)
+        if (Volatile.Read(ref _ended) != 0 || Volatile.Read(ref _disposed) != 0)
         {
             return;
         }
         _work.Enqueue(action);
-        PostThreadMessage(_threadId, Work, 0, 0);
+        // Before the thread runs its loop the work waits in the queue; the loop starts with it.
+        if (Volatile.Read(ref _threadId) is var thread and not 0)
+        {
+            PostThreadMessage(thread, Work, 0, 0);
+        }
     }
 
     private void Run()
     {
-        _threadId = GetCurrentThreadId();
         Message message;
-        // Makes the thread's message queue before anyone posts to it.
+        // Makes the thread's message queue before anyone can post to it.
         PeekMessage(&message, 0, 0, 0, 0);
+        // A full fence each side: Dispose either sees the thread (and posts WM_QUIT) or the thread sees Dispose.
+        Interlocked.Exchange(ref _threadId, GetCurrentThreadId());
         var joined = WinRt.Enter();
         try
         {
             Open();
         }
-        catch (Exception error) when (error is COMException or InvalidCastException or ExternalException)
+        catch (Exception)
         {
+            // The entry in Windows' media controls is an extra: whatever Windows answers, the app plays on without it.
             _controls = null;
         }
-        _started.Set();
-        if (_controls is not null)
+        if (_controls is not null && Volatile.Read(ref _disposed) == 0)
         {
+            DoWork();
             while (GetMessage(&message, 0, 0, 0) > 0)
             {
                 if (message.Id == Work && message.Window == 0)
                 {
-                    while (_work.TryDequeue(out var action))
-                    {
-                        try
-                        {
-                            action();
-                        }
-                        catch (Exception error) when (error is COMException or InvalidCastException or ExternalException)
-                        {
-                            // Windows refused one update; the next one tries again.
-                        }
-                    }
+                    DoWork();
                     continue;
                 }
                 TranslateMessage(&message);
                 DispatchMessage(&message);
             }
         }
-        Close();
+        Volatile.Write(ref _ended, 1);
+        _work.Clear();
+        try
+        {
+            Close();
+        }
+        catch (Exception)
+        {
+            // Windows went away first: nothing is left to take out of its lists.
+        }
         if (joined)
         {
             WinRt.Leave();
+        }
+    }
+
+    private void DoWork()
+    {
+        while (_work.TryDequeue(out var action))
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception)
+            {
+                // Windows refused one update; the next one tries again.
+            }
         }
     }
 
@@ -426,12 +442,14 @@ public sealed unsafe partial class MediaSession : IDisposable
 
     public void Dispose()
     {
-        if (_threadId != 0)
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
-            PostThreadMessage(_threadId, Quit, 0, 0);
-            _threadId = 0;
+            return;
         }
-        _started.Dispose();
+        if (Volatile.Read(ref _threadId) is var thread and not 0)
+        {
+            PostThreadMessage(thread, Quit, 0, 0);
+        }
     }
 
     private void OnButton(int button)
