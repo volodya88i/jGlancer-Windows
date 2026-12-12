@@ -112,6 +112,18 @@ internal sealed partial class QuickPreviewWindow : Window
 
     public bool IsFullScreen => WindowState == WindowState.FullScreen;
 
+    /// <summary>
+    /// How long after it appears a key does not close it: one press that reached it twice (the library and this window,
+    /// or Explorer's hook) opened and closed it at once, while the song it had started played on (owner, 0.6.5 and
+    /// 2026-12-11). No one means to close it this fast.
+    /// </summary>
+    private static readonly TimeSpan CloseGuard = TimeSpan.FromSeconds(0.4);
+
+    private long _shownAt;
+
+    /// <summary>It appeared a moment ago: a key that would close it is ignored.</summary>
+    public bool JustShown => IsVisible && System.Diagnostics.Stopwatch.GetElapsedTime(_shownAt) < CloseGuard;
+
     public void ToggleFullScreen()
     {
         WindowState = IsFullScreen ? WindowState.Normal : WindowState.FullScreen;
@@ -251,6 +263,10 @@ internal sealed partial class QuickPreviewWindow : Window
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == IsVisibleProperty && IsVisible)
+        {
+            _shownAt = System.Diagnostics.Stopwatch.GetTimestamp();
+        }
         if (change.Property == WindowStateProperty)
         {
             var fullScreen = IsFullScreen;
@@ -322,7 +338,7 @@ internal sealed partial class QuickPreviewWindow : Window
         }
         switch (e.Key)
         {
-            case Key.Space when Support.SpaceRepeat.IsRepeat:
+            case Key.Space when Support.SpaceRepeat.IsRepeat || JustShown:
                 // A held Space closes it once, and never opens it again from the library behind.
                 break;
             case Key.Space or Key.Escape:

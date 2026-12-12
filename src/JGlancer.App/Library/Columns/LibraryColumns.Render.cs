@@ -111,7 +111,7 @@ internal sealed partial class LibraryColumns
         {
             var inset = JGSpacing.Xxs;
             context.DrawRectangle(this.Brush(active ? JGColor.AccentDim : JGColor.BgRaised), null,
-                new Rect(x + inset, y + 1, width - 2 * inset, height - 2), JGMetrics.RadiusSmall, JGMetrics.RadiusSmall);
+                new Rect(x + inset, y + 1, width - 2 * inset, height - 2), JGMetrics.RowRadius, JGMetrics.RowRadius);
         }
         var middle = y + height / 2;
         DrawIcon(context, row, asset, new Rect(x + Padding, middle - IconSide / 2, IconSide, IconSide));

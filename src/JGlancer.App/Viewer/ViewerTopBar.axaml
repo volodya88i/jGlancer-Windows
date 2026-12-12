@@ -8,7 +8,7 @@
        folder in mono, then the viewer's own controls and Get Info. -->
   <Panel Height="{x:Static d:JGMetrics.BarHeight}">
   <!-- What is behind, frosted like the controls at the bottom (W-111). -->
-  <l:BackdropBlur />
+  <l:BackdropBlur Name="Frost" />
   <Border Name="Scrim" Background="{DynamicResource JG.overlay.scrim}" BorderBrush="{DynamicResource JG.line.hair}" BorderThickness="0,0,0,1" />
   <Border Padding="{x:Static d:JGInsets.Bar}">
     <Grid Name="BarGrid" ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" VerticalAlignment="Center">

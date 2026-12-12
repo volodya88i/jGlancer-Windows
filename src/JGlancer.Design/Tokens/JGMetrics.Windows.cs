@@ -23,8 +23,41 @@ public static partial class JGMetrics
 
     public const double TileSideMax = 320;
 
-    /// <summary>Corner radius of the duration badge on a tile (half of the small radius, as on macOS).</summary>
-    public const double BadgeRadius = 3;
+    /// <summary>Corner radius of the small square marks: a tile's duration badge, a check box (half the small radius).</summary>
+    public const double BadgeRadius = 4;
+
+    /// <summary>
+    /// Corner radius of a selected row in the list and the columns: the small cover's radius plus the 2 px it sits inside
+    /// the selection, so the two curves run parallel (W-140; owner, 2026-12-11: 8 looked too round there).
+    /// </summary>
+    public const double RowRadius = BadgeRadius + 2;
+
+    /// <summary>
+    /// A corner radius larger than any control: the renderer scales it down to half the shorter side, so capsules and
+    /// square icon buttons get fully round ends at every size (W-140).
+    /// </summary>
+    public const double RadiusPill = 999;
+
+    /// <summary>How far the accent and live copies of a chromatic title sit from the text (W-138).</summary>
+    public const double ChromaticOffset = 2;
+
+    /// <summary>The side of the live-colored playhead dot on a plain timeline (W-138).</summary>
+    public const double PlayheadDotSide = 10;
+
+    /// <summary>Seconds a segmented picker's pill takes to glide to the next choice (W-138).</summary>
+    public const double GlideDuration = 0.32;
+
+    /// <summary>Seconds one item of a wave takes to rise into place (settings groups, Get Info, tiles; W-138)…</summary>
+    public const double RevealDuration = 0.42;
+
+    /// <summary>… how much later each next item starts…</summary>
+    public const double RevealStagger = 0.035;
+
+    /// <summary>… and the most items that wait their turn: later ones start with the last of them.</summary>
+    public const int RevealMaxSteps = 12;
+
+    /// <summary>Opacity of the primary (inverted) pill under the pointer: a little of the surface shows through.</summary>
+    public const double PrimaryHoverOpacity = 0.88;
 
     /// <summary>Opacity of the light color on the part of an audio waveform not played yet (W-71).</summary>
     public const double WaveformUnplayedOpacity = 0.35;
@@ -283,4 +316,125 @@ public static partial class JGMetrics
 
     /// <summary>Buttons, chips and rows fade to their hover and chosen colors this fast (DESIGN.md §9).</summary>
     public static readonly TimeSpan HoverFade = TimeSpan.FromSeconds(0.12);
+
+    /// <summary>How long a primary button or a choice card takes to lift under the pointer (W-138)…</summary>
+    public static readonly TimeSpan LiftDuration = TimeSpan.FromSeconds(0.25);
+
+    /// <summary>… and how far it lifts.</summary>
+    public const double LiftDistance = 1;
+
+    /// <summary>
+    /// The song's text in the audio player (W-137): lines in the text face, bold, this size and line height, this far
+    /// apart, in a column at most this wide …
+    /// </summary>
+    public const double LyricsTextSize = 28;
+
+    /// <inheritdoc cref="LyricsTextSize"/>
+    public const double LyricsLineHeight = 36;
+
+    /// <inheritdoc cref="LyricsTextSize"/>
+    public const double LyricsLineGap = 16;
+
+    /// <inheritdoc cref="LyricsTextSize"/>
+    public const double LyricsColumnMaxWidth = 600;
+
+    /// <summary>… the line being sung at this share of the column's height (from its top) …</summary>
+    public const double LyricsAnchor = 0.36;
+
+    /// <summary>… the other lines dimmed to this, and slightly smaller (scaled from their left edge) …</summary>
+    public const double LyricsDimOpacity = 0.28;
+
+    /// <inheritdoc cref="LyricsDimOpacity"/>
+    public const double LyricsDimScale = 0.94;
+
+    /// <summary>… a line under the pointer this bright, over a faint rounded wash (text color at this opacity) …</summary>
+    public const double LyricsHoverOpacity = 0.62;
+
+    /// <inheritdoc cref="LyricsHoverOpacity"/>
+    public const double LyricsHoverWashOpacity = 0.06;
+
+    /// <summary>… unsynced text all at this brightness.</summary>
+    public const double LyricsPlainOpacity = 0.78;
+
+    /// <summary>
+    /// Lines glide to their places on a critically damped spring of this rate (per second), each a little after the one
+    /// above it (seconds per line), so the text moves as a wave; brightness eases over this time constant (seconds).
+    /// </summary>
+    public const double LyricsSpringRate = 11;
+
+    /// <inheritdoc cref="LyricsSpringRate"/>
+    public const double LyricsStagger = 0.045;
+
+    /// <inheritdoc cref="LyricsSpringRate"/>
+    public const double LyricsEmphasisEase = 0.16;
+
+    /// <summary>A new text's lines rise this far into place, one after another (seconds per line), fading in.</summary>
+    public const double LyricsAppearRise = 14;
+
+    /// <inheritdoc cref="LyricsAppearRise"/>
+    public const double LyricsAppearStagger = 0.035;
+
+    /// <summary>After scrolling by hand, the text goes back to the line sung this many seconds later.</summary>
+    public const double LyricsFollowDelay = 3;
+
+    /// <summary>The column's top and bottom fade out over this height.</summary>
+    public const double LyricsEdgeFade = 84;
+
+    /// <summary>A long pause shows three dots of this size and gap, filling one by one, gently breathing.</summary>
+    public const double LyricsDotSize = 9;
+
+    /// <inheritdoc cref="LyricsDotSize"/>
+    public const double LyricsDotGap = 9;
+
+    /// <summary>
+    /// Showing the text: the cover and its title glide this share of the stage's width to the left and shrink to this,
+    /// the text column starts at the other share, over this time (seconds); below the narrow width the cover fades away
+    /// and the text takes the middle.
+    /// </summary>
+    public const double LyricsStageShift = 0.22;
+
+    /// <inheritdoc cref="LyricsStageShift"/>
+    public const double LyricsStageScale = 0.88;
+
+    /// <inheritdoc cref="LyricsStageShift"/>
+    public const double LyricsColumnStart = 0.45;
+
+    /// <inheritdoc cref="LyricsStageShift"/>
+    public const double LyricsModeDuration = 0.55;
+
+    /// <inheritdoc cref="LyricsStageShift"/>
+    public const double LyricsNarrowWidth = 940;
+
+    /// <summary>The text column slides in from this far to the right.</summary>
+    public const double LyricsSlide = 48;
+
+    /// <summary>
+    /// The song's text in perspective (W-145): the cover and the text column each turn this far about their edge nearer
+    /// the window's middle (radians, 32°; the lines' slant); the text's outer edge looks this many times as tall as its
+    /// turning edge (the depth: 1 is flat; the cover converges alike, so its ratio follows from its width); the cover is
+    /// this share of its flat size.
+    /// </summary>
+    public const double PerspectiveAngle = 0.56;
+
+    /// <inheritdoc cref="PerspectiveAngle"/>
+    public const double PerspectiveRatio = 1.8;
+
+    /// <inheritdoc cref="PerspectiveAngle"/>
+    public const double PerspectiveCoverShare = 0.85;
+
+    /// <summary>
+    /// With the song's text shown, the cover and the text grow with the window (W-145): their size is the stage area's
+    /// height over this, or the window's width over the next, whichever is less, at least 1 (today's size) and at most
+    /// the third; in perspective that is their size halfway across.
+    /// </summary>
+    public const double LyricsZoomHeight = 600;
+
+    /// <inheritdoc cref="LyricsZoomHeight"/>
+    public const double LyricsZoomWidth = 860;
+
+    /// <inheritdoc cref="LyricsZoomHeight"/>
+    public const double LyricsZoomMax = 3;
+
+    /// <summary>The text column is never narrower than this in its own units; the text shrinks instead.</summary>
+    public const double LyricsColumnMinWidth = 320;
 }

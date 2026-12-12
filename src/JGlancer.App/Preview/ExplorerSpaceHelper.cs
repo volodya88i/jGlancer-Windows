@@ -88,7 +88,7 @@ internal sealed class ExplorerSpaceHelper : IDisposable
 /// <summary>What the helper needs of the Explorer preview (it is made by the app, maybe later than the helper).</summary>
 internal sealed class ExplorerPreviewAccess(Func<ExplorerPreview?> preview)
 {
-    public void Dismiss() => preview()?.Dismiss();
+    public void Dismiss() => preview()?.DismissByKey();
 
     public bool IsOpen => preview()?.IsOpen == true;
 

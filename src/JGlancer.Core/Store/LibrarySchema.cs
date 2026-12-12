@@ -131,5 +131,22 @@ internal static class LibrarySchema
               picture BLOB
             );
             """),
+        // Song texts found online (W-137), by path like the analysis: what LRCLIB gave for this version of the file, or
+        // that it had none (found = 0), and when it was asked, so a miss is asked again only days later.
+        ("v8-lyrics", """
+            CREATE TABLE lyrics (
+              path TEXT PRIMARY KEY,
+              size INTEGER NOT NULL,
+              mtime INTEGER NOT NULL,
+              found INTEGER NOT NULL,
+              instrumental INTEGER NOT NULL DEFAULT 0,
+              synced TEXT,
+              plain TEXT,
+              asked_at INTEGER NOT NULL
+            );
+            """),
+        // What a miss was asked by (LyricsQuery.Key): a miss holds only for the same query, so better tags or a better
+        // lookup ask again (W-137).
+        ("v9-lyrics-query", "ALTER TABLE lyrics ADD COLUMN query TEXT;"),
     ];
 }

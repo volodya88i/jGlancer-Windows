@@ -3,6 +3,7 @@
              xmlns:d="using:JGlancer.Design"
              xmlns:l="using:JGlancer.App.Support"
              xmlns:v="using:JGlancer.App.Viewer"
+             xmlns:m="using:JGlancer.App.Viewer.Media"
              x:Class="JGlancer.App.Viewer.Media.MediaViewerView"
              Focusable="True">
   <UserControl.Styles>
@@ -41,6 +42,11 @@
       <l:SafeImage Name="BackdropNeighbor" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" Opacity="0" />
       <Border Background="{DynamicResource JG.bg.base}" Opacity="{x:Static d:JGMetrics.BackdropScrimOpacity}" />
     </Panel>
+    <!-- Audio: waves in the cover's colors that the song's bass moves, instead of the blurred cover (W-139). -->
+    <m:LiveBackdrop Name="Live" IsVisible="False" />
+    <!-- Under a clear title bar over a song's backdrop (W-141): the top bar's light scrim, so the two read as one band. -->
+    <Border Name="TitleBand" VerticalAlignment="Top" IsVisible="False" IsHitTestVisible="False"
+            Background="{DynamicResource JG.overlay.scrim}" Opacity="{x:Static d:JGMetrics.FilmstripScrimOpacity}" />
     <Panel Name="Surface">
       <Panel.RenderTransform>
         <TranslateTransform />
@@ -57,9 +63,12 @@
     <Grid Name="Chrome" RowDefinitions="Auto,*,Auto">
       <v:ViewerTopBar Name="TopBar" />
 
+      <!-- The audio stage and its neighbor: with the song's text shown (W-137) they glide left and shrink together, the
+           text column beside them. -->
+      <Panel Name="StageHost" Grid.Row="1">
       <!-- While a swipe drags the stage aside, the neighbor song (cover and name) comes in from the edge (macOS
            SwipeNeighborAudio). -->
-      <StackPanel Name="NeighborStage" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+      <StackPanel Name="NeighborStage" HorizontalAlignment="Center" VerticalAlignment="Center"
                   Spacing="{x:Static d:JGSpacing.M}" IsVisible="False" IsHitTestVisible="False">
         <StackPanel.RenderTransform>
           <TranslateTransform />
@@ -75,7 +84,7 @@
           </Panel>
         </Border>
         <!-- The same fixed text box as the stage: the cover keeps its place. -->
-        <Border Height="{x:Static d:JGMetrics.StageTextHeight}" Width="{x:Static d:JGMetrics.ReadableTextWidth}">
+        <Border Name="NeighborTextBox" Height="{x:Static d:JGMetrics.StageTextHeight}" Width="{x:Static d:JGMetrics.ReadableTextWidth}">
           <StackPanel Spacing="{x:Static d:JGSpacing.Xxs}" VerticalAlignment="Top">
             <TextBlock Name="NeighborTitle" Classes="heading" Foreground="{DynamicResource JG.text.primary}" LineHeight="{x:Static d:JGMetrics.StageTitleLineHeight}"
                        TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
@@ -86,7 +95,7 @@
       </StackPanel>
 
       <!-- Audio: cover art, then title and "artist · album" (macOS AudioStage); a drag across the stage area pages. -->
-      <StackPanel Name="AudioStage" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+      <StackPanel Name="AudioStage" HorizontalAlignment="Center" VerticalAlignment="Center"
                   Spacing="{x:Static d:JGSpacing.M}" IsVisible="False" Background="Transparent">
         <StackPanel.RenderTransform>
           <TranslateTransform />
@@ -101,8 +110,9 @@
             <l:SafeImage Name="CoverImage" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
           </Panel>
         </Border>
-        <!-- A fixed text box (two title lines, the subtitle line), text at its top: one-line titles and late tags never move the cover. -->
-        <Border Height="{x:Static d:JGMetrics.StageTextHeight}" Width="{x:Static d:JGMetrics.ReadableTextWidth}">
+        <!-- A fixed text box (two title lines, the subtitle line), text at its top: one-line titles and late tags never move the
+             cover. In perspective (W-145) it is as wide as the cover. -->
+        <Border Name="StageTextBox" Height="{x:Static d:JGMetrics.StageTextHeight}" Width="{x:Static d:JGMetrics.ReadableTextWidth}">
           <StackPanel Spacing="{x:Static d:JGSpacing.Xxs}" VerticalAlignment="Top">
             <TextBlock Name="TitleText" Classes="heading" Foreground="{DynamicResource JG.text.primary}" LineHeight="{x:Static d:JGMetrics.StageTitleLineHeight}"
                        TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
@@ -111,6 +121,7 @@
           </StackPanel>
         </Border>
       </StackPanel>
+      </Panel>
 
       <!-- The filmstrip above the controls floats over the picture; by its chevron or automatic (FilmstripRevealer). -->
       <StackPanel Name="FilmstripArea" Grid.Row="1" VerticalAlignment="Bottom">
@@ -121,8 +132,8 @@
         <Border Name="FilmstripPanel" BorderBrush="{DynamicResource JG.line.hair}" BorderThickness="0,1,0,0"
                 Opacity="0" IsHitTestVisible="False">
           <Panel>
-            <!-- What is behind, lightly frosted, under a lighter scrim than the bars'. -->
-            <l:BackdropBlur />
+            <!-- What is behind, lightly frosted, under a lighter scrim than the bars' (not over the live waves). -->
+            <l:BackdropBlur Name="FilmstripBlur" />
             <Border Background="{DynamicResource JG.overlay.scrim}" Opacity="{x:Static d:JGMetrics.FilmstripScrimOpacity}" />
             <v:Filmstrip Name="Strip" AutomationProperties.Name="{l:T 'Files in This Folder'}" />
           </Panel>
@@ -135,7 +146,8 @@
       <Border Name="ControlsPanel" Grid.Row="2" TextOptions.TextRenderingMode="Antialias">
         <StackPanel>
           <d:JGScrubber Name="Scrubber" Height="{x:Static d:JGMetrics.ControlHeightCompact}" AutomationProperties.Name="{l:T 'Position'}" />
-          <Grid ColumnDefinitions="Auto,*,Auto">
+          <!-- Songs: the buttons fade away when idle with the top bar; the timeline above stays where it is. -->
+          <Grid Name="TransportRow" ColumnDefinitions="Auto,*,Auto">
             <StackPanel Orientation="Horizontal" Spacing="{x:Static d:JGSpacing.Xxs}">
               <Button Name="PreviousButton" Classes="viewer" ToolTip.Tip="{l:T 'Previous'}" AutomationProperties.Name="{l:T 'Previous'}">
                 <d:JGIcon Data="{x:Static d:JGGlyphs.Previous}" />
@@ -179,6 +191,10 @@
               </Button>
               <Button Name="SegmentButton" Classes="viewer" AutomationProperties.Name="{l:T 'Select a Segment'}">
                 <d:JGIcon Data="{x:Static d:JGGlyphs.Segment}" />
+              </Button>
+              <!-- Audio: the song's text beside the cover (W-137), L. -->
+              <Button Name="LyricsButton" Classes="viewer" IsVisible="False">
+                <d:JGIcon Data="{x:Static d:JGGlyphs.Lyrics}" />
               </Button>
               <Button Name="MusicButton" Classes="tertiary" IsVisible="False" ToolTip.Tip="{l:T 'Key and Tempo'}" AutomationProperties.Name="{l:T 'Key and Tempo'}">
                 <!-- As wide as the widest label, so the button and its panel stay put as values change (MAC-020). -->

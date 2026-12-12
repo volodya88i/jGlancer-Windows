@@ -10,7 +10,7 @@
        text.primary, the separators and the activity in text.secondary, so they read over any thumbnail. -->
   <Border Name="Bubble"
           Height="{x:Static d:JGMetrics.StatusBubbleHeight}"
-          CornerRadius="14"
+          CornerRadius="{StaticResource JG.radius.pill}"
           BorderBrush="{DynamicResource JG.line.hair}"
           BorderThickness="{x:Static d:JGInsets.Outline}">
     <StackPanel Orientation="Horizontal" Spacing="{x:Static d:JGSpacing.Xs}" VerticalAlignment="Center"

@@ -14,6 +14,7 @@ public static unsafe partial class AudioTags
     private static readonly PropertyKey? TitleKey = Key("System.Title");
     private static readonly PropertyKey? ArtistKey = Key("System.Music.Artist");
     private static readonly PropertyKey? AlbumKey = Key("System.Music.AlbumTitle");
+    private static readonly PropertyKey? LyricsKey = Key("System.Music.Lyrics");
 
     public sealed record Tags(string? Title, string? Artist, string? Album);
 
@@ -33,6 +34,27 @@ public static unsafe partial class AudioTags
                 Clean(Value(store, TitleKey, v => v.Text)),
                 Clean(artists is { Length: > 0 } ? string.Join(", ", artists) : null),
                 Clean(Value(store, AlbumKey, v => v.Text)));
+        }
+        finally
+        {
+            ComInterop.Release(store);
+        }
+    }
+
+    /// <summary>
+    /// The song's text kept in its tags (ID3 USLT, MP4 ©lyr, Vorbis LYRICS: W-137), as written there: plain lines, or LRC
+    /// when the tagger wrote timings. Blocking: call it off the UI thread. Null without a handler or text.
+    /// </summary>
+    public static string? ReadLyrics(string path)
+    {
+        var store = ComInterop.PropertyStore(path);
+        if (store is null)
+        {
+            return null;
+        }
+        try
+        {
+            return Value(store, LyricsKey, v => v.Text) is { } text && !string.IsNullOrWhiteSpace(text) ? text : null;
         }
         finally
         {

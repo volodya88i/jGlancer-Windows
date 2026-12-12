@@ -7,7 +7,7 @@ namespace JGlancer.Core.Tests.Store;
 
 public sealed class MigrationAndRootTests
 {
-    private static readonly string[] AllMigrations = ["v1-library", "v2-albums", "v3-search", "v4-audio-analysis", "v5-no-typescript", "v6-cloud-only", "v7-root-icons"];
+    private static readonly string[] AllMigrations = ["v1-library", "v2-albums", "v3-search", "v4-audio-analysis", "v5-no-typescript", "v6-cloud-only", "v7-root-icons", "v8-lyrics", "v9-lyrics-query"];
 
     [Fact]
     public async Task MigrationsCreateTheSchemaOnceAndReopenCleanly()

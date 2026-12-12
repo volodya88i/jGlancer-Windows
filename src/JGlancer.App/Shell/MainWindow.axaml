@@ -18,16 +18,16 @@
         Foreground="{DynamicResource JG.text.primary}"
         FontFamily="{x:Static d:JGFonts.Text}"
         FontSize="13">
-  <!-- The title bar with the menu bar on top (W-04), the app below. -->
+  <!-- The title bar with the menu bar on top (W-04), the app below it; a song's backdrop runs up under it (W-141). -->
   <DockPanel>
-    <shell:TitleBar Name="TitleBar" DockPanel.Dock="Top" />
     <!-- The mini player (W-68), under the library and the viewers; hidden in full screen. -->
     <Panel Name="NowPlayingHost" DockPanel.Dock="Bottom">
       <media:NowPlayingBar Name="NowPlayingBar" IsVisible="False" />
     </Panel>
     <Panel>
-      <!-- The viewer opens over the library (which stays loaded, so selection and scroll survive). -->
-      <Panel Name="Body">
+      <!-- The viewer opens over the library (which stays loaded, so selection and scroll survive). Below the title bar,
+           except under a clear one (MainWindow.UpdateTitleBarOverlay). -->
+      <Panel Name="Body" Margin="{x:Static d:JGInsets.UnderTitleBar}">
         <library:LibraryView Name="Library" />
       </Panel>
       <!-- File operations' messages with Undo, over the library and the viewers. -->
@@ -39,6 +39,7 @@
         <support:JobProgressView Name="ConvertProgress" />
         <fileops:ToastView Name="Toasts" />
       </StackPanel>
+      <shell:TitleBar Name="TitleBar" VerticalAlignment="Top" />
     </Panel>
   </DockPanel>
 </Window>

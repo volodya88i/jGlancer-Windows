@@ -96,6 +96,15 @@ public sealed unsafe class MpvPlayer : IDisposable
     /// <summary>The file played to its end and stays there, paused (background thread).</summary>
     public event Action? EndReached;
 
+    // mpv reports "eof-reached" once it has read the file to its end, while the sound device still has a few tenths of a
+    // second to play; keep-open pauses once that has played out. The end is told then (before, a song advanced, looped
+    // or stopped that much early, owner 2026-12-12), unless the app paused it itself.
+    private volatile bool _pausedByApp;
+    private bool _atEof;
+    private bool _paused;
+    private bool _endTold;
+    private double _duration;
+
     /// <summary>The file is loaded and playing or ready (background thread).</summary>
     public event Action? FileLoaded;
 
@@ -162,6 +171,7 @@ public sealed unsafe class MpvPlayer : IDisposable
         }
         // Queued, not waited for: mpv's core may be closing the last file and its decoder, which must not hold up the
         // caller's (UI) thread; mpv runs these in order (W-100).
+        _pausedByApp = paused;
         CommandAsync("set", "pause", paused ? "yes" : "no");
         AnchorFade(Math.Max(0, start));
         if (start > 0)
@@ -184,7 +194,11 @@ public sealed unsafe class MpvPlayer : IDisposable
     /// Queued with the loads (<see cref="Load"/>), in order: set at once, a "play" right after a load would run before the
     /// load's own "pause" and the file would stay paused (0.6.1, Quick Preview's next video).
     /// </remarks>
-    public void SetPaused(bool paused) => CommandAsync("set", "pause", paused ? "yes" : "no");
+    public void SetPaused(bool paused)
+    {
+        _pausedByApp = paused;
+        CommandAsync("set", "pause", paused ? "yes" : "no");
+    }
 
     /// <summary>Jumps to <paramref name="seconds"/>; <paramref name="exact"/> to the frame, else the nearest keyframe (scrubbing).</summary>
     public void Seek(double seconds, bool exact)
@@ -502,18 +516,51 @@ public sealed unsafe class MpvPlayer : IDisposable
                 TimeChanged?.Invoke(*(double*)property->Data);
                 break;
             case DurationId:
-                DurationChanged?.Invoke(*(double*)property->Data);
+                _duration = *(double*)property->Data;
+                DurationChanged?.Invoke(_duration);
                 break;
             case PauseId:
-                PauseChanged?.Invoke(*(int*)property->Data != 0);
+                _paused = *(int*)property->Data != 0;
+                if (Ends)
+                {
+                    // Before the pause reaches the app: its playhead, running on between reports, stays at the end.
+                    TellEndTime();
+                }
+                PauseChanged?.Invoke(_paused);
+                TellEnd();
                 break;
-            case EofId when *(int*)property->Data != 0:
-                EndReached?.Invoke();
+            case EofId:
+                _atEof = *(int*)property->Data != 0;
+                _endTold &= _atEof;
+                TellEnd();
                 break;
             case VideoWidthId:
             case VideoHeightId:
                 ReportVideoSize();
                 break;
+        }
+    }
+
+    private bool Ends => _atEof && _paused && !_pausedByApp && !_endTold;
+
+    // With a sound device, mpv's time at that pause is the file's length less the device's delay (64 ms of a 2 s file
+    // on this PC): the playhead, which had run on to the end, jumped back and stopped short (owner, 2026-12-12). The
+    // file has played to its end, so its length is told as the time.
+    private void TellEndTime()
+    {
+        if (_duration > 0)
+        {
+            TimeChanged?.Invoke(_duration);
+        }
+    }
+
+    private void TellEnd()
+    {
+        if (Ends)
+        {
+            _endTold = true;
+            TellEndTime();
+            EndReached?.Invoke();
         }
     }
 

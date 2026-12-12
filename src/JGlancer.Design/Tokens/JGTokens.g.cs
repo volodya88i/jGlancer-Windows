@@ -7,43 +7,43 @@ namespace JGlancer.Design;
 public static partial class JGColor
 {
     /// <summary><c>bg.base</c></summary>
-    public static readonly JGColorToken BgBase = new("bg.base", dark: 0xFF121113, light: 0xFFF4F1EB, black: 0xFF000000);
+    public static readonly JGColorToken BgBase = new("bg.base", dark: 0xFF050608, light: 0xFFF3F4F7, black: 0xFF000000);
 
     /// <summary><c>bg.panel</c></summary>
-    public static readonly JGColorToken BgPanel = new("bg.panel", dark: 0xFF1A181A, light: 0xFFFFFDF9, black: 0xFF000000);
+    public static readonly JGColorToken BgPanel = new("bg.panel", dark: 0xFF0A0B0E, light: 0xFFFFFFFF, black: 0xFF000000);
 
     /// <summary><c>bg.raised</c></summary>
-    public static readonly JGColorToken BgRaised = new("bg.raised", dark: 0xFF242124, light: 0xFFEBE6DD, black: 0xFF1F1F1F);
+    public static readonly JGColorToken BgRaised = new("bg.raised", dark: 0xFF16181F, light: 0xFFE6E8EE, black: 0xFF17181D);
 
     /// <summary><c>bg.media</c></summary>
-    public static readonly JGColorToken BgMedia = new("bg.media", dark: 0xFF0A090A, light: 0xFFE5E0D7, black: 0xFF000000);
+    public static readonly JGColorToken BgMedia = new("bg.media", dark: 0xFF020203, light: 0xFFE8EAEF, black: 0xFF000000);
 
     /// <summary><c>bg.popup</c></summary>
-    public static readonly JGColorToken BgPopup = new("bg.popup", dark: 0xFF242124, light: 0xFFEBE6DD, black: 0xFF000000);
+    public static readonly JGColorToken BgPopup = new("bg.popup", dark: 0xFF111318, light: 0xFFFFFFFF, black: 0xFF0B0C0F);
 
     /// <summary><c>line.hair</c></summary>
-    public static readonly JGColorToken LineHair = new("line.hair", dark: 0xFF2B282B, light: 0xFFE0D9CE, darkIncreasedContrast: 0xFF77717A, lightIncreasedContrast: 0xFF8A8378, black: 0xFF1A1A1A);
+    public static readonly JGColorToken LineHair = new("line.hair", dark: 0xFF1C1E24, light: 0xFFE0E3E9, darkIncreasedContrast: 0xFF6F7586, lightIncreasedContrast: 0xFF7C8292, black: 0xFF16171B);
 
     /// <summary><c>line.strong</c></summary>
-    public static readonly JGColorToken LineStrong = new("line.strong", dark: 0xFF3D393D, light: 0xFFC8C0B3, darkIncreasedContrast: 0xFF8F8890, lightIncreasedContrast: 0xFF6F685E, black: 0xFF3D3D3D);
+    public static readonly JGColorToken LineStrong = new("line.strong", dark: 0xFF2D3038, light: 0xFFC8CCD5, darkIncreasedContrast: 0xFF8A90A1, lightIncreasedContrast: 0xFF5E6474, black: 0xFF30333A);
 
     /// <summary><c>text.primary</c></summary>
-    public static readonly JGColorToken TextPrimary = new("text.primary", dark: 0xFFF3EEE7, light: 0xFF1C1917);
+    public static readonly JGColorToken TextPrimary = new("text.primary", dark: 0xFFF3F4F7, light: 0xFF0B0D12);
 
     /// <summary><c>text.secondary</c></summary>
-    public static readonly JGColorToken TextSecondary = new("text.secondary", dark: 0xFFAAA399, light: 0xFF57504A);
+    public static readonly JGColorToken TextSecondary = new("text.secondary", dark: 0xFF9298A8, light: 0xFF4A5061);
 
     /// <summary><c>text.tertiary</c></summary>
-    public static readonly JGColorToken TextTertiary = new("text.tertiary", dark: 0xFF8F887E, light: 0xFF685F57, darkIncreasedContrast: 0xFFAAA399, lightIncreasedContrast: 0xFF57504A);
+    public static readonly JGColorToken TextTertiary = new("text.tertiary", dark: 0xFF7D8395, light: 0xFF585E70, darkIncreasedContrast: 0xFF9298A8, lightIncreasedContrast: 0xFF4A5061);
 
     /// <summary><c>accent</c></summary>
-    public static readonly JGColorToken Accent = new("accent", dark: 0xFFA396F4, light: 0xFFA396F4, black: 0xFFA396F4);
+    public static readonly JGColorToken Accent = new("accent", dark: 0xFF2F5BFF, light: 0xFF2F5BFF, black: 0xFF2F5BFF);
 
     /// <summary><c>accent.text</c></summary>
-    public static readonly JGColorToken AccentText = new("accent.text", dark: 0xFFA396F4, light: 0xFF6A55ED, black: 0xFFA396F4);
+    public static readonly JGColorToken AccentText = new("accent.text", dark: 0xFF496FFF, light: 0xFF2F5BFF, black: 0xFF3E67FF);
 
     /// <summary><c>accent.dim</c></summary>
-    public static readonly JGColorToken AccentDim = new("accent.dim", dark: 0xFF261F51, light: 0xFFE0DBFA);
+    public static readonly JGColorToken AccentDim = new("accent.dim", dark: 0xFF1F2A51, light: 0xFFDBE2FA);
 
     /// <summary><c>danger</c></summary>
     public static readonly JGColorToken Danger = new("danger", dark: 0xFFFF6B6B, light: 0xFFC23737);
@@ -53,6 +53,9 @@ public static partial class JGColor
 
     /// <summary><c>warning</c></summary>
     public static readonly JGColorToken Warning = new("warning", dark: 0xFFF0B04A, light: 0xFF866207);
+
+    /// <summary><c>live</c></summary>
+    public static readonly JGColorToken Live = new("live", dark: 0xFFFF5C33, light: 0xFFD9441C, black: 0xFFFF5C33);
 
     /// <summary><c>flag.red</c></summary>
     public static readonly JGColorToken FlagRed = new("flag.red", dark: 0xFFFF8080, light: 0xFF9E1C12);
@@ -73,10 +76,10 @@ public static partial class JGColor
     public static readonly JGColorToken FlagPurple = new("flag.purple", dark: 0xFFCC99FF, light: 0xFF6A2DB0);
 
     /// <summary><c>overlay.scrim</c></summary>
-    public static readonly JGColorToken OverlayScrim = new("overlay.scrim", dark: 0xB8121113, light: 0xB8F4F1EB, black: 0xB8000000);
+    public static readonly JGColorToken OverlayScrim = new("overlay.scrim", dark: 0xB8050608, light: 0xB8F3F4F7, black: 0xB8000000);
 
     /// <summary>Every token, in the order of the design document.</summary>
-    public static IReadOnlyList<JGColorToken> All { get; } = [BgBase, BgPanel, BgRaised, BgMedia, BgPopup, LineHair, LineStrong, TextPrimary, TextSecondary, TextTertiary, Accent, AccentText, AccentDim, Danger, Success, Warning, FlagRed, FlagOrange, FlagYellow, FlagGreen, FlagBlue, FlagPurple, OverlayScrim];
+    public static IReadOnlyList<JGColorToken> All { get; } = [BgBase, BgPanel, BgRaised, BgMedia, BgPopup, LineHair, LineStrong, TextPrimary, TextSecondary, TextTertiary, Accent, AccentText, AccentDim, Danger, Success, Warning, Live, FlagRed, FlagOrange, FlagYellow, FlagGreen, FlagBlue, FlagPurple, OverlayScrim];
 }
 
 /// <summary>Sizes in effective pixels (macOS points) from the macOS design system.</summary>
@@ -127,9 +130,9 @@ public static partial class JGMetrics
     public const double PreviewPaneMinWidth = 320;
     public const double QuickPreviewHeight = 540;
     public const double QuickPreviewWidth = 720;
-    public const double RadiusLarge = 12;
-    public const double RadiusMedium = 8;
-    public const double RadiusSmall = 6;
+    public const double RadiusLarge = 16;
+    public const double RadiusMedium = 12;
+    public const double RadiusSmall = 8;
     public const double ReadableTextWidth = 560;
     public const double ResizeHandleWidth = 6;
     public const double SearchFieldMinWidth = 100;
@@ -174,11 +177,11 @@ public static partial class JGSpacing
 /// <summary>The six text styles (DESIGN.md §4).</summary>
 public static partial class JGTypeScale
 {
-    public static readonly JGTextStyle Display = new("display", size: 32, weight: 800, family: JGFontFamily.Display, tracking: -0.03, uppercase: false);
-    public static readonly JGTextStyle Heading = new("heading", size: 17, weight: 600, family: JGFontFamily.Display, tracking: -0.01, uppercase: false);
+    public static readonly JGTextStyle Display = new("display", size: 32, weight: 800, family: JGFontFamily.Display, tracking: -0.045, uppercase: false);
+    public static readonly JGTextStyle Heading = new("heading", size: 17, weight: 600, family: JGFontFamily.Display, tracking: -0.02, uppercase: false);
     public static readonly JGTextStyle Body = new("body", size: 13, weight: 400, family: JGFontFamily.Text, tracking: 0, uppercase: false);
     public static readonly JGTextStyle Button = new("button", size: 13, weight: 500, family: JGFontFamily.Text, tracking: 0, uppercase: false);
-    public static readonly JGTextStyle Label = new("label", size: 11, weight: 600, family: JGFontFamily.Text, tracking: 0.08, uppercase: true);
+    public static readonly JGTextStyle Label = new("label", size: 11, weight: 500, family: JGFontFamily.Mono, tracking: 0.14, uppercase: true);
     public static readonly JGTextStyle Mono = new("mono", size: 11, weight: 400, family: JGFontFamily.Mono, tracking: 0, uppercase: false);
 
     public static IReadOnlyList<JGTextStyle> All { get; } = [Display, Heading, Body, Button, Label, Mono];

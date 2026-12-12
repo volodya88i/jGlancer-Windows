@@ -110,6 +110,15 @@ internal sealed class ExplorerPreview : IDisposable
         }
     }
 
+    /// <summary>Space or Esc in Explorer: closes it, unless it appeared a moment ago (the same press).</summary>
+    public void DismissByKey()
+    {
+        if (!_window.JustShown)
+        {
+            Dismiss();
+        }
+    }
+
     private void Step(int direction)
     {
         var next = _index + direction;

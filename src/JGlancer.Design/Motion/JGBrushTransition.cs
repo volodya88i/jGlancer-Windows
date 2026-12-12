@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia.Animation;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
@@ -12,10 +13,19 @@ namespace JGlancer.Design;
 /// </summary>
 public sealed class JGBrushTransition : InterpolatingTransitionBase<IBrush?>
 {
+    private static long _snapUntil;
+
+    /// <summary>
+    /// Colors switch at once for a moment (twice <see cref="JGMetrics.HoverFade"/>): call it right before a theme or accent
+    /// change, so every control takes its new colors in the same frame instead of the ones with a fade trailing the rest.
+    /// </summary>
+    public static void SnapNow() =>
+        Volatile.Write(ref _snapUntil, Stopwatch.GetTimestamp() + (long)(Stopwatch.Frequency * JGMetrics.HoverFade.TotalSeconds * 2));
+
     /// <inheritdoc />
     protected override IBrush? Interpolate(double progress, IBrush? from, IBrush? to)
     {
-        if (progress >= 1)
+        if (progress >= 1 || Stopwatch.GetTimestamp() < Volatile.Read(ref _snapUntil))
         {
             return to;
         }

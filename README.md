@@ -8,6 +8,8 @@ Avalonia, libmpv, SQLite, NativeAOT).
 - A library of your folders with a fast, virtualized grid of thumbnails; albums, flags, search, duplicates, split view.
 - Photo viewer with zoom, filmstrip and side-by-side compare; image sequences fold into one stack.
 - Video and audio players: waveform, segment selection and export without re-encoding, audio tracks, subtitles, HDR.
+- Song texts beside the cover, synced line by line (from a .lrc file, the song's tags or, if you allow it,
+  lrclib.net), and a live backdrop of waves in the cover's colors that moves with the bass.
 - Quick Preview with Space, also from Explorer; a mini player for music with media keys.
 - Split songs into stems on your own computer (Demucs, ONNX Runtime with DirectML; the model is downloaded only when
   you ask for it).
@@ -22,12 +24,15 @@ it: choose "More info", then "Run anyway".
 ## Your data and the network
 
 jGlancer has no telemetry and never changes your media except through the file actions you choose. It uses the
-network in two cases only:
+network in three cases only:
 
 - **Update check.** At most once a day it asks the GitHub API for the number of the latest release; GitHub sees your IP
   address and the app's version, nothing about your files or library. Turn it off in Settings → General. An update
   runs only after its signature has been checked against a key built into the app.
 - **Stem model.** Downloaded from GitHub when you press Download, once.
+- **Song texts.** Only after you allow it (asked the first time, Settings → Playback): for a song without a .lrc file
+  or text in its tags, the song's title, artist, album and length are sent to lrclib.net, a free database of song
+  texts.
 
 ## Build from source
 

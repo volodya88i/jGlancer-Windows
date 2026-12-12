@@ -121,7 +121,7 @@ internal sealed partial class SidebarView
             Tag = "album:" + album.Id.ToString(System.Globalization.CultureInfo.InvariantCulture),
             Width = JGMetrics.IconSize + JGSpacing.Xxs,
             Height = JGMetrics.IconSize + JGSpacing.Xxs,
-            CornerRadius = new CornerRadius(JGMetrics.RadiusSmall),
+            CornerRadius = new CornerRadius(JGMetrics.BadgeRadius),
             ClipToBounds = true,
             Child = CoverContent(album),
         };

@@ -98,6 +98,6 @@ internal sealed partial class LibraryList
         var wash = this.TryFindResource("JG.accent.wash", ActualThemeVariant, out var value) && value is IBrush brush ? brush : null;
         var inset = JGSpacing.Xxs;
         context.DrawRectangle(wash, new Pen(this.Brush(JGColor.Accent), 2),
-            new Rect(inset + 1, y + 1, Bounds.Width - 2 * inset - 2, height - 2), JGMetrics.RadiusSmall, JGMetrics.RadiusSmall);
+            new Rect(inset + 1, y + 1, Bounds.Width - 2 * inset - 2, height - 2), JGMetrics.RowRadius, JGMetrics.RowRadius);
     }
 }

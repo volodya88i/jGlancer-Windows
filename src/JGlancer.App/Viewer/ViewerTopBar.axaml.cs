@@ -46,6 +46,15 @@ internal sealed partial class ViewerTopBar : UserControl
         set => Scrim.Opacity = value ? JGMetrics.FilmstripScrimOpacity : 1;
     }
 
+    /// <summary>
+    /// Frosts what is behind (default). Off over the live backdrop (W-139): its waves are already soft, and blurring them
+    /// again cost the GPU a pass on each of their frames.
+    /// </summary>
+    public bool IsFrosted
+    {
+        set => Frost.IsVisible = value;
+    }
+
     /// <summary>During <see cref="BackRequested"/>: Alt was held as the button was clicked.</summary>
     public bool IsAltBack { get; private set; }
 

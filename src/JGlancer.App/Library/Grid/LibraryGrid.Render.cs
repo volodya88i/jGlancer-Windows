@@ -70,6 +70,9 @@ internal sealed partial class LibraryGrid
             {
                 return;
             }
+            var (waved, amount) = Waved(index, drawn, now);
+            drawn = waved;
+            opacity *= amount;
             _drawnFrames[refs[index].Id] = drawn;
             Faded(context, opacity, () => DrawTile(context, colors, refs[index], drawn, index == _hoverIndex, now));
         }
@@ -99,7 +102,7 @@ internal sealed partial class LibraryGrid
         var side = frame.Width;
         var captionWidth = (int)_geometry.TileSide;
         var square = new Rect(frame.X, frame.Y, side, side);
-        double selection = _model!.Selection.Contains(item.Id) ? 1 : 0;
+        var selection = SelectionAmount(item.Id, now);
         var hover = HoverAmount(item.Id, hovered, now);
         var selected = selection >= 0.5;
         _rows.TryGetValue(item.Id, out var asset);
@@ -128,7 +131,7 @@ internal sealed partial class LibraryGrid
         }
         var radius = JGMetrics.RadiusSmall;
         // An image sequence (W-81): folded, two cards lie askew under its first frame.
-        var sequence = _model.SequenceOf(item.Id);
+        var sequence = _model!.SequenceOf(item.Id);
         var folded = sequence is not null && _model.IsFolded(item.Id);
         if (folded)
         {

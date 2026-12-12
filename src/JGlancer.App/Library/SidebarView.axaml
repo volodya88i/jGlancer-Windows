@@ -152,7 +152,7 @@
   </Button>
   <!-- On the strip: Show Sidebar, in the first row. -->
   <Button Name="ShowButton" Classes="icon stripOnly" HorizontalAlignment="Left" VerticalAlignment="Top"
-          Width="{x:Static d:JGMetrics.SidebarStripWidth}" Height="{x:Static d:JGMetrics.BarHeight}">
+          Margin="{x:Static d:JGInsets.SidebarShowButton}">
     <d:JGIcon Data="{x:Static d:JGGlyphs.PanelLeft}" />
   </Button>
   </Panel>

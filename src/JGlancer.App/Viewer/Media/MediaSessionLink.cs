@@ -89,7 +89,8 @@ internal sealed class MediaSessionLink : IDisposable
         {
             return;
         }
-        if (playback.Queue.Current is not { } item)
+        // A stopped player (a preview closed) is no song any more.
+        if (playback.Queue.Current is not { } item || playback.IsStopped)
         {
             if (_shown is not null)
             {

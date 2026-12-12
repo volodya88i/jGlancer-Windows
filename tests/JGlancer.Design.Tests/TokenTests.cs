@@ -52,23 +52,23 @@ public sealed class TokenTests
     }
 
     [Fact]
-    public void TokensKeepTheirMacOSValues()
+    public void TokensKeepTheirChosenValues()
     {
-        Assert.Equal(0xFF121113u, JGColor.BgBase.Dark);
-        Assert.Equal(JGAccent.DefaultColor, JGColor.Accent.Light); // Lavender (W-110).
+        Assert.Equal(0xFF050608u, JGColor.BgBase.Dark); // The fakom palette (W-138).
+        Assert.Equal(JGAccent.DefaultColor, JGColor.Accent.Light); // Blue (W-138).
         Assert.Equal(JGAccent.DefaultColor, JGColor.Accent.Dark); // … exact in every theme (W-98).
         Assert.Equal(JGAccent.DefaultColor, JGColor.Accent.BlackValue(false));
-        Assert.Equal(0xB8121113u, JGColor.OverlayScrim.Dark); // 72 % alpha
+        Assert.Equal(0xB8050608u, JGColor.OverlayScrim.Dark); // 72 % alpha
         Assert.Equal(220, JGMetrics.SidebarWidth);
         Assert.Equal(32, JGTypeScale.Display.Size);
-        Assert.Equal(-0.96, JGTypeScale.Display.LetterSpacing, 6);
+        Assert.Equal(-1.44, JGTypeScale.Display.LetterSpacing, 6);
     }
 
     [Fact]
     public void IncreasedContrastFallsBackToTheNormalValue()
     {
         Assert.Equal(JGColor.Accent.Dark, JGColor.Accent.Value(isDark: true, increasedContrast: true));
-        Assert.Equal(0xFF77717Au, JGColor.LineHair.Value(isDark: true, increasedContrast: true));
+        Assert.Equal(0xFF6F7586u, JGColor.LineHair.Value(isDark: true, increasedContrast: true));
     }
 
     [Fact]

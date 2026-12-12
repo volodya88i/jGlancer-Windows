@@ -14,6 +14,23 @@ internal sealed partial class TitleBar : UserControl
     private Window? _window;
     private LibraryModel? _model;
 
+    /// <summary>Clear over a song's backdrop, which runs up under it (W-141); else the panel color.</summary>
+    public bool IsClear
+    {
+        set
+        {
+            BottomLine.IsVisible = !value;
+            if (value)
+            {
+                Background = Avalonia.Media.Brushes.Transparent;
+            }
+            else
+            {
+                this[!BackgroundProperty] = this.GetResourceObservable(Design.JGColor.BgPanel.ResourceKey).ToBinding();
+            }
+        }
+    }
+
     public TitleBar()
     {
         InitializeComponent();

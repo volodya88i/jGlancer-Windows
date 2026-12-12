@@ -74,6 +74,9 @@ internal sealed record DeveloperOptions
     /// <summary>`--switch-check &lt;log&gt;` (with `--open-first --open-kind video`): times moving through the videos; quits.</summary>
     public string? SwitchCheck { get; init; }
 
+    /// <summary>`--live-check &lt;log&gt;` (with `--open-first --open-kind audio`): the live backdrop's cost and theme changes while a song plays; quits.</summary>
+    public string? LiveCheck { get; init; }
+
     /// <summary>`--preview-check &lt;log&gt;`: Quick Preview's playback sampled over time (logs and quits).</summary>
     public string? PreviewCheck { get; init; }
 
@@ -204,6 +207,7 @@ internal sealed record DeveloperOptions
             UpdateCheck = Value("--update-check"),
             SwitchCheck = Value("--switch-check"),
             PreviewCheck = Value("--preview-check"),
+            LiveCheck = Value("--live-check"),
             Launch = Core.Launch.LaunchArguments.Parse(args, ValueOptions),
             FlagFirst = args.Contains("--flag-first", StringComparer.OrdinalIgnoreCase),
             MiniPlayer = args.Contains("--mini-player", StringComparer.OrdinalIgnoreCase),

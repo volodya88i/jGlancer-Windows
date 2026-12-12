@@ -43,6 +43,9 @@ public static class JGTheme
         resources.ThemeDictionaries[LightIncreasedContrast] = Brushes(isDark: false, increasedContrast: true);
         resources.ThemeDictionaries[BlackTheme] = BlackBrushes(increasedContrast: false);
         resources.ThemeDictionaries[BlackIncreasedContrast] = BlackBrushes(increasedContrast: true);
+        // Fluent's own controls (combo boxes, their drop-downs, fields) take the design's radii (W-138).
+        resources["ControlCornerRadius"] = JGLayout.RadiusSmall;
+        resources["OverlayCornerRadius"] = JGLayout.RadiusMedium;
         application.Styles.Add(TextStyles());
         application.Styles.Add(new JGStyles());
     }
@@ -135,6 +138,39 @@ public static class JGTheme
             dictionary["ToggleSwitchStrokeOn" + state] = accentBrush;
             dictionary["ToggleSwitchKnobFillOn" + state] = tick;
         }
+    }
+
+    // Styles that only exist while motion is allowed: the hover lift of primary buttons (W-138).
+    private static readonly Styles MotionStyles = BuildMotionStyles();
+
+    /// <summary>Turns the hover lift on or off (Settings → Reduce motion, Windows' animation setting).</summary>
+    public static void SetMotion(Application application, bool allowed)
+    {
+        ArgumentNullException.ThrowIfNull(application);
+        var installed = application.Styles.Contains(MotionStyles);
+        if (allowed && !installed)
+        {
+            application.Styles.Add(MotionStyles);
+        }
+        else if (!allowed && installed)
+        {
+            application.Styles.Remove(MotionStyles);
+        }
+    }
+
+    private static Styles BuildMotionStyles()
+    {
+        var lifted = Avalonia.Media.Transformation.TransformOperations.Parse(
+            FormattableString.Invariant($"translateY({-JGMetrics.LiftDistance}px)"));
+        // Primary buttons only: a card's border is cut by the panel round it when it rises (owner, 2026-12-11).
+        return new Styles
+        {
+            new Style(x => x.OfType<Button>().Class("primary").Class(":pointerover").Template()
+                .OfType<Avalonia.Controls.Presenters.ContentPresenter>().Name("PART_ContentPresenter"))
+            {
+                Setters = { new Setter(Visual.RenderTransformProperty, lifted) },
+            },
+        };
     }
 
     /// <summary><c>TextBlock.display</c>, <c>.heading</c>, <c>.body</c>, <c>.button</c>, <c>.label</c>, <c>.mono</c>.</summary>

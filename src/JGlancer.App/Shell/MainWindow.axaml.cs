@@ -205,8 +205,8 @@ internal sealed partial class MainWindow : Window, Actions.IActionHost
         var open = IsQuickPreviewOpen;
         switch (key)
         {
-            case QuickPreviewKey.Space when Support.SpaceRepeat.IsRepeat:
-                // A held Space opened or closed it once already.
+            case QuickPreviewKey.Space when Support.SpaceRepeat.IsRepeat || (open && _quickPreview!.JustShown):
+                // A held Space opened or closed it once already; a press right after it opened is the same press.
                 return true;
             case QuickPreviewKey.Space when open && _quickPreview!.IsFullScreen:
                 _quickPreview.ToggleFullScreen();
@@ -490,8 +490,10 @@ internal sealed partial class MainWindow : Window, Actions.IActionHost
         viewer.FullScreenRequested += (_, _) => ToggleFullScreen();
         viewer.MessageRequested += (_, message) => _fileOps?.ShowMessage(message);
         _mediaViewer = viewer;
+        viewer.BackdropUnderTitleBarChanged += (_, _) => UpdateTitleBarOverlay();
         Body.Children.Add(viewer);
         Library.IsVisible = false;
+        UpdateTitleBarOverlay();
         UpdateMediaKeys();
         if (Developer.DeveloperOptions.Current.HdrCheck is { } hdrLog && kind == MediaKind.Video)
         {
@@ -501,9 +503,30 @@ internal sealed partial class MainWindow : Window, Actions.IActionHost
         {
             _ = viewer.RunSwitchCheckAsync(switchLog);
         }
+        if (Developer.DeveloperOptions.Current.LiveCheck is { } liveLog && kind == MediaKind.Audio)
+        {
+            _ = viewer.RunLiveCheckAsync(liveLog);
+        }
         if (Developer.DeveloperOptions.Current.TracksCheck is { } tracksLog && kind == MediaKind.Video)
         {
             _ = viewer.RunTracksCheckAsync(tracksLog);
+        }
+    }
+
+    /// <summary>
+    /// The title bar lies over the app (W-141): the body starts below it, except under a song's backdrop (the blurred cover
+    /// or the live waves), which runs up under a clear title bar while the player's controls stay below it. Full screen
+    /// hides it.
+    /// </summary>
+    private void UpdateTitleBarOverlay()
+    {
+        var shown = TitleBar.IsVisible;
+        var under = shown && _mediaViewer is { BackdropUnderTitleBar: true } media && Body.Children.Contains(media);
+        Body.Margin = shown && !under ? Design.JGInsets.UnderTitleBar : default;
+        TitleBar.IsClear = under;
+        if (_mediaViewer is { } viewer)
+        {
+            viewer.TopInset = under ? Design.JGMetrics.TitleBarHeight : 0;
         }
     }
 
@@ -525,6 +548,7 @@ internal sealed partial class MainWindow : Window, Actions.IActionHost
             {
                 _mediaViewer.IsFullScreen = fullScreen;
             }
+            UpdateTitleBarOverlay();
         }
     }
 
@@ -551,6 +575,7 @@ internal sealed partial class MainWindow : Window, Actions.IActionHost
             Body.Children.Remove(media);
             media.Model = null;
             _mediaViewer = null;
+            UpdateTitleBarOverlay();
             UpdateMediaKeys();
             // The player goes once the video surface freed its render context (mpv's rule).
             _ = released.ContinueWith(_ => Dispatcher.UIThread.Post(mediaModel.Dispose), TaskScheduler.Default);

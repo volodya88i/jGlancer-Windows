@@ -16,7 +16,7 @@
   <Border BorderBrush="{DynamicResource JG.line.hair}" BorderThickness="0,1,0,0"
           Padding="{x:Static d:JGInsets.Bar}">
     <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="{x:Static d:JGSpacing.S}" VerticalAlignment="Center">
-      <Border CornerRadius="{StaticResource JG.radius.small}" ClipToBounds="True" Background="{DynamicResource JG.bg.base}"
+      <Border CornerRadius="{x:Static d:JGLayout.Badge}" ClipToBounds="True" Background="{DynamicResource JG.bg.base}"
               Width="{x:Static d:JGMetrics.NowPlayingCoverSide}" Height="{x:Static d:JGMetrics.NowPlayingCoverSide}">
         <Panel>
           <d:JGIcon Data="{x:Static d:JGGlyphs.AudioLines}" HorizontalAlignment="Center" VerticalAlignment="Center"

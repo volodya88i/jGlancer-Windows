@@ -41,7 +41,7 @@ internal sealed partial class SettingsWindow : Window
     private readonly LibraryModel _library;
     private readonly OpenWithStore _openWith;
     private readonly StackPanel _sections = new() { Spacing = JGSpacing.Xxs, Margin = new Thickness(JGSpacing.Xs, JGSpacing.S + JGSpacing.Xs, JGSpacing.Xs, JGSpacing.Xs) };
-    private readonly StackPanel _page = new() { Spacing = JGSpacing.L, Margin = new Thickness(JGSpacing.L) };
+    private readonly StackPanel _page = new() { Spacing = JGSpacing.M, Margin = new Thickness(JGSpacing.L) };
     private SettingsSection _section;
     private ScrollViewer? _content;
 
@@ -82,6 +82,8 @@ internal sealed partial class SettingsWindow : Window
             library.PropertyChanged -= OnLibraryChanged;
         };
         AddHandler(KeyDownEvent, OnKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        // The first section's groups come in as a wave as the window opens, as later sections do (W-138).
+        Opened += (_, _) => Support.Animate.Wave(_page.Children);
         Show(section);
     }
 
@@ -122,9 +124,9 @@ internal sealed partial class SettingsWindow : Window
         Rebuild();
         if (turning)
         {
-            // Another section: from its top, its rows coming up into place.
+            // Another section: from its top, its groups rising into place one after another.
             _content?.Offset = default;
-            Support.Animate.Appear(_page, dy: JGSpacing.Xs);
+            Support.Animate.Wave(_page.Children);
         }
     }
 
@@ -141,6 +143,7 @@ internal sealed partial class SettingsWindow : Window
             SettingsSection.Windows => WindowsPage(),
             _ => Shortcuts(),
         };
+        SettingsUi.Number(controls);
         _page.Children.AddRange(controls);
     }
 
@@ -184,7 +187,7 @@ internal sealed partial class SettingsWindow : Window
     private string? _updateStatus;
 
     /// <summary>Settings → General → Updates (W-101).</summary>
-    private StackPanel Updates()
+    private SettingsGroup Updates()
     {
         var check = new Button { Content = L.T("Check Now"), HorizontalAlignment = HorizontalAlignment.Left };
         check.Click += async (_, _) => await CheckForUpdatesAsync(check);
@@ -229,7 +232,7 @@ internal sealed partial class SettingsWindow : Window
     private List<Control> Appearance()
     {
         var matching = AppearancePresets.Matching(S);
-        var look = SettingsUi.Group(L.T("Look"), PresetCards.Build(matching, isLarge: false, preset => Set(s => preset.Applied(s))));
+        var look = SettingsUi.PlainGroup(L.T("Look"), PresetCards.Build(matching, isLarge: false, preset => Set(s => preset.Applied(s))));
         if (matching is null)
         {
             look.Children.Add(SettingsUi.Text(L.T("Your own mix."), "body", JGColor.TextTertiary));
@@ -242,6 +245,21 @@ internal sealed partial class SettingsWindow : Window
                 SettingsUi.Toggle(L.T("Frosted glass in menus and panels"), S.FrostedGlass, on => Set(s => s with { FrostedGlass = on })),
                 SeeThroughToggle(),
                 SettingsUi.Toggle(L.T("Blurred cover behind audio"), S.CoverBackdrop, on => Set(s => s with { CoverBackdrop = on })),
+                new StackPanel
+                {
+                    Children =
+                    {
+                        SettingsUi.Toggle(L.T("Live backdrop behind songs"), S.LiveBackdrop, on => Set(s => s with { LiveBackdrop = on })),
+                        SettingsUi.Text(L.T("Waves in the cover's colors that move with the song's bass."), "body", JGColor.TextTertiary, wraps: true),
+                    },
+                },
+                SettingsUi.Labeled(L.T("Frame rate"), SettingsUi.Segmented(L.T("Frame rate"),
+                    [(L.T("{0} fps", 15), 15), (L.T("{0} fps", 30), 30), (L.T("{0} fps", 60), 60), (L.T("Screen|frame rate"), 0)],
+                    S.LiveBackdropFps, fps => Set(s => s with { LiveBackdropFps = fps }))),
+                SettingsUi.Labeled(L.T("The song's text in perspective"), SettingsUi.Segmented(L.T("The song's text in perspective"),
+                    [(L.T("Off|perspective"), 0), (L.T("Text|perspective"), 1), (L.T("Text and cover|perspective"), 2)],
+                    !S.LyricsInPerspective ? 0 : S.CoverInPerspective ? 2 : 1,
+                    choice => Set(s => s with { LyricsInPerspective = choice > 0, CoverInPerspective = choice != 1 }))),
                 SettingsUi.Toggle(L.T("Blend the backdrop into the next song's"), S.BackdropCrossfade, on => Set(s => s with { BackdropCrossfade = on })),
                 SettingsUi.Toggle(L.T("Show the next file while swiping"), S.SwipeAnimation, on => Set(s => s with { SwipeAnimation = on })),
                 SettingsUi.Toggle(L.T("Animate the library grid"), S.GridAnimation, on => Set(s => s with { GridAnimation = on })),
@@ -354,7 +372,7 @@ internal sealed partial class SettingsWindow : Window
     /// The stem splitter (W-85, W-92): which model splits (compact or full precision), and the downloaded models, each
     /// with its size and Remove.
     /// </summary>
-    private StackPanel StemModels()
+    private SettingsGroup StemModels()
     {
         var quality = SettingsUi.Segmented(L.T("Model"),
             [(L.T("Compact (91 MB)"), false), (L.T("Full (174 MB)"), true)], S.StemModelFull, full => Set(s => s with { StemModelFull = full }));
@@ -452,6 +470,11 @@ internal sealed partial class SettingsWindow : Window
                 }),
                 SettingsUi.Toggle(L.T("Zoom the timeline with the wheel alone (without Ctrl)"), S.TimelineWheelZoom,
                     on => Set(s => s with { TimelineWheelZoom = on }))),
+            // W-137: lrclib.net is asked only with this on (the player asks the first time).
+            SettingsUi.Group(L.T("Song Text"),
+                SettingsUi.Toggle(L.T("Look for song texts at lrclib.net"), S.LyricsOnline == true, on => Set(s => s with { LyricsOnline = on })),
+                SettingsUi.Text(L.T("Only the playing song's title, artist, album and length are sent. A .lrc file of the same name beside a song, or the text in its tags, is used first."),
+                    "body", JGColor.TextTertiary, wraps: true)),
         ];
     }
 
@@ -477,7 +500,7 @@ internal sealed partial class SettingsWindow : Window
             var add = new Button { Content = L.T("Add Program…"), HorizontalAlignment = HorizontalAlignment.Left };
             add.Click += async (_, _) => await AddProgramsAsync(kind);
             section.Children.Add(add);
-            controls.Add(SettingsUi.Card(section));
+            controls.Add(section);
         }
         return controls;
     }

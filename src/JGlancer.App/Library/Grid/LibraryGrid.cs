@@ -283,7 +283,11 @@ internal sealed partial class LibraryGrid : Control, ILogicalScrollable
         }
     }
 
-    private void OnSelectionChanged(object? sender, EventArgs e) => InvalidateVisual();
+    private void OnSelectionChanged(object? sender, EventArgs e)
+    {
+        DropStaleSelectionFades();
+        InvalidateVisual();
+    }
 
     private void OnStoreChanged(object? sender, EventArgs e) => Dispatcher.UIThread.Post(() =>
     {

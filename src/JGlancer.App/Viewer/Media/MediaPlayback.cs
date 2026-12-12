@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia.Threading;
 using JGlancer.App.Support;
 using JGlancer.Core.Model;
@@ -50,7 +51,13 @@ internal sealed class MediaPlayback : IDisposable
         _preferencesFile = preferencesFile;
         Preferences = SharedPreferences(preferencesFile);
         Player = new MpvPlayer(video: kind == MediaKind.Video);
-        Player.TimeChanged += seconds => Post(() => SetTime(seconds));
+        Player.TimeChanged += seconds => Post(() =>
+        {
+            if (!IsStaleAfterSeek(seconds))
+            {
+                SetTime(seconds);
+            }
+        });
         Player.DurationChanged += seconds => Post(() =>
         {
             Duration = seconds;
@@ -154,6 +161,9 @@ internal sealed class MediaPlayback : IDisposable
 
     public bool IsPlaying { get; private set; }
 
+    /// <summary>Stopped (<see cref="Stop"/>): nothing is open until the next load (Windows' media controls drop it).</summary>
+    public bool IsStopped { get; private set; }
+
     /// <summary>Seconds into the current item.</summary>
     public double CurrentTime { get; private set; }
 
@@ -232,7 +242,7 @@ internal sealed class MediaPlayback : IDisposable
     /// </summary>
     public void Reattach()
     {
-        if (Queue.Current is not { } item || Status == PlaybackStatus.Idle)
+        if (Queue.Current is not { } item || Status == PlaybackStatus.Idle || IsStopped)
         {
             return;
         }
@@ -308,6 +318,7 @@ internal sealed class MediaPlayback : IDisposable
             return;
         }
         Status = PlaybackStatus.Loading;
+        IsStopped = false;
         Duration = item.Duration;
         StopTime = null;
         LeaveTarget();
@@ -398,7 +409,35 @@ internal sealed class MediaPlayback : IDisposable
     {
         var target = Math.Clamp(seconds, 0, Duration ?? double.MaxValue);
         Player.Seek(target, exact);
+        (_seekTarget, _seekTicks) = exact ? (target, Stopwatch.GetTimestamp()) : (double.NaN, 0);
         SetTime(target);
+    }
+
+    // Times mpv reported before an exact seek may still wait in the dispatcher's queue: shown, the playhead and the
+    // song's text jumped back to where they were and then forward again (the text's lines ran into each other after a
+    // click on a line, owner 2026-12-12). Until a time near the seek's target comes (or a second has passed), others are
+    // dropped.
+    private double _seekTarget = double.NaN;
+    private long _seekTicks;
+
+    private bool IsStaleAfterSeek(double seconds)
+    {
+        if (double.IsNaN(_seekTarget))
+        {
+            return false;
+        }
+        var elapsed = Stopwatch.GetElapsedTime(_seekTicks).TotalSeconds;
+        if (elapsed > 1)
+        {
+            _seekTarget = double.NaN;
+            return false;
+        }
+        if (Math.Abs(seconds - _seekTarget) <= 0.25 + elapsed * Math.Max(1, Rate))
+        {
+            _seekTarget = double.NaN;
+            return false;
+        }
+        return true;
     }
 
     public void Skip(double seconds) => Seek(CurrentTime + seconds, exact: true);
@@ -572,10 +611,18 @@ internal sealed class MediaPlayback : IDisposable
     }
 
     /// <summary>Stops and releases the file. The player itself goes once its video surface let go of it.</summary>
+    /// <summary>
+    /// Closes the file. mpv's own "pause" is set too (a stop leaves it as it was, so mpv would report nothing), and
+    /// the change is told: Windows' media controls drop the song, and a player this one paused plays on (before, a
+    /// Quick Preview closed over a hidden pane stayed "playing" in Windows' controls, owner 2026-12-11).
+    /// </summary>
     public void Stop()
     {
+        Player.SetPaused(true);
         Player.Stop();
         IsPlaying = false;
+        IsStopped = true;
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     public void Dispose()

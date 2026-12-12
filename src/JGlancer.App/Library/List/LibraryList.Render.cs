@@ -96,7 +96,7 @@ internal sealed partial class LibraryList
         {
             var inset = JGSpacing.Xxs;
             context.DrawRectangle(this.Brush(JGColor.AccentDim), null,
-                new Rect(inset, y + 1, Bounds.Width - 2 * inset, height - 2), JGMetrics.RadiusSmall, JGMetrics.RadiusSmall);
+                new Rect(inset, y + 1, Bounds.Width - 2 * inset, height - 2), JGMetrics.RowRadius, JGMetrics.RowRadius);
         }
         var name = columns[0];
         var x = name.X + item.Depth * Indent;

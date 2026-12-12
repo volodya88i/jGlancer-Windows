@@ -98,7 +98,9 @@
               AutomationProperties.Name="{l:T 'Close'}"
               chrome:WindowDecorationProperties.ElementRole="CloseButton" />
     </StackPanel>
-    <Border Grid.ColumnSpan="4"
+    <!-- Not when clear: the title bar and the player's top bar are one band over a song's backdrop (W-141). -->
+    <Border Name="BottomLine"
+            Grid.ColumnSpan="4"
             Height="1"
             VerticalAlignment="Bottom"
             Background="{DynamicResource JG.line.hair}"

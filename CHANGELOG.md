@@ -3,6 +3,37 @@
 All notable changes to jGlancer for Windows. Versions are `major.minor.patch`: the minor number grows with new
 features or something removed, the patch number with fixes; the version changes with each published release.
 
+## 0.7.0 — 2026-12-12
+
+- New look: near-black surfaces, cool greys and a blue accent (the old lavender is still
+  in Settings ▸ Appearance), one system of corners (12 for menus, cards and panels, 8 for buttons, fields and rows),
+  round icon buttons, Settings in numbered cards, section
+  labels in a wide mono type, and softer, wave-like motion: files, Settings and Get Info come in as a wave, menus fade
+  in, the chosen option glides (off with Reduce motion). The playhead is orange, the color of what plays now.
+- New: the song's text beside the cover in the audio player (L or the new button): synced text follows the song line by
+  line, timed words light up as they are sung, a click on a line plays from it. The text comes from a .lrc file of the
+  same name beside the song, from the song's tags, or, if you allow it, from lrclib.net (only the song's title, artist,
+  album and length are sent; Settings ▸ Playback). When the song's tags find nothing there, one more search by artist
+  and title.
+- New: with the song's text shown, the text (and, if you like, the cover) turns toward the window's middle in
+  perspective and grows with the window (Settings ▸ Appearance ▸ Effects: Off, Text, or Text and cover).
+- New: a live backdrop behind songs: large slow waves in the cover's colors (without a cover, the accent color and
+  gray) that the song's bass pushes and brightens (Settings ▸ Appearance ▸ Effects; on with Beauty). It runs up under a
+  clear title bar, its bass fades in once the song is read, and its frame rate can be chosen.
+- The song player's buttons fade away when idle with the top bar; the timeline stays.
+- Files selected or cleared with a click fade in and out (the keys still select at once).
+- Fixed: songs and videos stopped, looped or moved on a few tenths of a second before their end, and the playhead
+  stopped just short of it.
+- Fixed: with the live backdrop on, every menu and tooltip froze the app for seconds; menus could also flash whole for
+  a frame before fading in.
+- Fixed: changing the theme while a song's text was shown closed the app.
+- Fixed: after a click on a song's line the text and the playhead could jump back for a moment.
+- Fixed: "No text for this song" blinked on every song.
+- Fixed: the pointer and the viewer's controls vanished while a photo's context menu was open.
+- Fixed: after a theme change some colors (the files, hovered buttons) followed only later.
+- Fixed: Quick Preview closed over a hidden preview pane stayed "playing" in Windows' media controls, and a Space right
+  after it opened could close it again at once.
+
 ## 0.6.8 — 2026-12-11
 
 - Fixed: opening a song could freeze the app for good while Windows' media controls (or a taskbar add-on listing what

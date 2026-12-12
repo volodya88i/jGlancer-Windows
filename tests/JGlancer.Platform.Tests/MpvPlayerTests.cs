@@ -33,6 +33,36 @@ public sealed class MpvPlayerTests
     }
 
     [Fact]
+    public void TheEndIsToldOnlyOnceTheSoundHasPlayedOut()
+    {
+        // mpv's "eof-reached" comes while the sound device still has a few tenths of a second to play: a song told
+        // ended then advanced or stopped that early (owner, 2026-12-12).
+        Assert.SkipUnless(MpvPlayer.IsAvailable, "libmpv is not in build\\deps (run scripts\\deps.ps1)");
+        using var folder = new TemporaryDirectory();
+        Fixtures.CopyTo(folder, "tone_with_cover.m4a");
+        using var player = new MpvPlayer(video: false);
+        using var loaded = new ManualResetEventSlim();
+        using var ended = new ManualResetEventSlim();
+        double duration = 0, time = 0, timeAtEnd = 0;
+        player.DurationChanged += seconds => duration = seconds;
+        player.TimeChanged += seconds => time = seconds;
+        player.FileLoaded += loaded.Set;
+        player.EndReached += () =>
+        {
+            timeAtEnd = time;
+            ended.Set();
+        };
+        player.Load(folder.Full("tone_with_cover.m4a"), paused: true);
+        Assert.True(loaded.Wait(Timeout));
+        var length = player.Duration ?? duration;
+        player.Seek(length - 1, exact: true);
+        player.SetPaused(false);
+        Assert.True(ended.Wait(Timeout));
+        // The time told last is the file's length (with a sound device mpv's own is short by the device's delay).
+        Assert.True(Math.Abs(timeAtEnd - length) < 0.001, $"told at {timeAtEnd:0.000} of {length:0.000}");
+    }
+
+    [Fact]
     public async Task AudioDecodesToWaveformPeaks()
     {
         Assert.SkipUnless(MpvPlayer.IsAvailable, "libmpv is not in build\\deps (run scripts\\deps.ps1)");

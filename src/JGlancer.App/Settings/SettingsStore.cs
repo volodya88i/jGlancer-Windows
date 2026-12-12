@@ -74,8 +74,12 @@ internal sealed class SettingsStore
         : ShortcutCommands.Of(id) is { } command ? Shortcuts.Shortcut(command) : ActionRegistry.Shortcut(id);
 }
 
-/// <summary>Whether fades and slides run: Windows' animation effects on, and Settings → Reduce motion off.</summary>
+/// <summary>
+/// Whether fades and slides run: Windows' animation effects on, and Settings → Reduce motion off. A developer snapshot
+/// (<c>--snapshot</c>) shows the settled look, so it runs without them (its few frames would catch a wave halfway).
+/// </summary>
 internal static class Motion
 {
-    public static bool Enabled => Platform.Windows.SystemMotion.AnimationsEnabled && !SettingsStore.Current.Settings.ReduceMotion;
+    public static bool Enabled => Platform.Windows.SystemMotion.AnimationsEnabled && !SettingsStore.Current.Settings.ReduceMotion
+        && Developer.DeveloperOptions.Current.Snapshot is null;
 }

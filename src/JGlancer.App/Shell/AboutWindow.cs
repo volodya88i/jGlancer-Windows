@@ -27,7 +27,8 @@ internal sealed class AboutWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         Icon = new WindowIcon(Avalonia.Platform.AssetLoader.Open(new Uri("avares://jGlancer/Assets/jGlancer.ico")));
         this[!BackgroundProperty] = this.GetResourceObservable(JGColor.BgPanel.ResourceKey).ToBinding();
-        var name = Text("jGlancer", "display", JGColor.TextPrimary);
+        // The name with the fakom logo's blue and orange offset (W-138).
+        var name = new JGChromaticText { Text = "jGlancer", HorizontalAlignment = HorizontalAlignment.Left };
         var version = Text(L.T("Version {0}", Version), "mono", JGColor.TextSecondary);
         var what = Text(L.T("A fast, light media browser for photos, video and music."), "body", JGColor.TextSecondary);
         var rights = Text(Copyright, "body", JGColor.TextTertiary);

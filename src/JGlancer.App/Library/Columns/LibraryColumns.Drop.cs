@@ -104,6 +104,6 @@ internal sealed partial class LibraryColumns
         var wash = this.TryFindResource("JG.accent.wash", ActualThemeVariant, out var value) && value is IBrush brush ? brush : null;
         var inset = JGSpacing.Xxs;
         context.DrawRectangle(wash, new Pen(this.Brush(JGColor.Accent), JGMetrics.SelectionEdgeWidth),
-            new Rect(x + inset + 1, y + 1, width - 2 * inset - 2, height - 2), JGMetrics.RadiusSmall, JGMetrics.RadiusSmall);
+            new Rect(x + inset + 1, y + 1, width - 2 * inset - 2, height - 2), JGMetrics.RowRadius, JGMetrics.RowRadius);
     }
 }

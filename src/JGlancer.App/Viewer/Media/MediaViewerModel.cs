@@ -28,6 +28,7 @@ internal enum MediaCommand
     ToggleMute,
     SaveFrame,
     CopyFrame,
+    ToggleLyrics,
 }
 
 /// <summary>

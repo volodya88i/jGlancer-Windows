@@ -83,6 +83,21 @@ internal sealed partial class LibraryGrid
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
+        var before = SelectionOnScreen();
+        _mouseSelecting = true;
+        try
+        {
+            Press(e);
+        }
+        finally
+        {
+            _mouseSelecting = false;
+        }
+        FadeSelection(before);
+    }
+
+    private void Press(PointerPressedEventArgs e)
+    {
         if (_model is null)
         {
             return;
@@ -182,7 +197,17 @@ internal sealed partial class LibraryGrid
         if (_clickSelects is { } clicked)
         {
             _clickSelects = null;
-            _model?.Selection.Select(clicked);
+            var before = SelectionOnScreen();
+            _mouseSelecting = true;
+            try
+            {
+                _model?.Selection.Select(clicked);
+            }
+            finally
+            {
+                _mouseSelecting = false;
+            }
+            FadeSelection(before);
         }
         if (_marquee is null)
         {
@@ -222,7 +247,18 @@ internal sealed partial class LibraryGrid
         {
             _marqueeLastHit = ids[^1];
         }
-        _model.Selection.Marquee(ids);
+        // Tiles the rectangle takes in or lets go fade as clicked ones do (W-143).
+        var before = SelectionOnScreen();
+        _mouseSelecting = true;
+        try
+        {
+            _model.Selection.Marquee(ids);
+        }
+        finally
+        {
+            _mouseSelecting = false;
+        }
+        FadeSelection(before);
         InvalidateVisual();
         // Auto-scroll while the pointer is past the top or bottom edge (a timer only during the drag).
         var outside = _lastPointer.Y < _insets.Top + AutoScrollMargin || _lastPointer.Y > Bounds.Height - _insets.Bottom - AutoScrollMargin;

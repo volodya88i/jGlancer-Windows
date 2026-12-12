@@ -325,9 +325,17 @@ public sealed partial class JGScrubber : Control
         {
             return;
         }
+        // The playhead in the warm live color (W-138): a line through a waveform, a dot on the plain track.
+        var live = this.Brush(JGColor.Live);
         if (Waveform is not null)
         {
-            context.FillRectangle(this.Brush(JGColor.TextPrimary), new Rect(x, 0, edge, bounds.Height));
+            context.FillRectangle(live, new Rect(x, 0, edge, bounds.Height));
+        }
+        else
+        {
+            var radius = JGMetrics.PlayheadDotSide / 2;
+            var centre = new Point(Math.Clamp(x + edge / 2, radius, Math.Max(radius, bounds.Width - radius)), bounds.Height / 2);
+            context.DrawEllipse(live, null, centre, radius, radius);
         }
     }
 

@@ -51,7 +51,7 @@ internal sealed class JobProgressView : Border
         Margin = new Thickness(JGSpacing.M, 0, JGSpacing.M, JGSpacing.L + JGMetrics.FooterHeight);
         MinWidth = JGMetrics.DialogWidth;
         MaxWidth = JGMetrics.ReadableTextWidth;
-        CornerRadius = new CornerRadius(JGMetrics.RadiusLarge);
+        CornerRadius = JGLayout.RadiusMedium;
         BorderThickness = new Thickness(JGMetrics.OutlineWidth);
         ClipToBounds = true;
         BoxShadow = new BoxShadows(new BoxShadow { Blur = JGMetrics.ToastShadowRadius, Color = Color.FromArgb((byte)(255 * JGMetrics.ToastShadowOpacity), 0, 0, 0) });

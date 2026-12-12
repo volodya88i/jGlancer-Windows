@@ -62,6 +62,7 @@ internal sealed partial class PhotoViewerView : UserControl
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         AddHandler(PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(PointerPressedEvent, (_, _) => ShowHud(), RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(ContextRequestedEvent, (_, _) => ShowHud(), RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(PointerWheelChangedEvent, (_, _) => ShowHud(), RoutingStrategies.Tunnel, handledEventsToo: true);
         PointerExited += (_, _) => _filmstrip.PointerLeft();
     }
@@ -276,9 +277,12 @@ internal sealed partial class PhotoViewerView : UserControl
         _filmstrip.Pointer(point.Y >= Bounds.Height - JGMetrics.FilmstripHeight - JGMetrics.FilmstripRevealMargin);
     }
 
-    /// <summary>Shows the HUD and restarts the idle wait.</summary>
+    /// <summary>Shows the HUD and the pointer and restarts the idle wait.</summary>
     private void ShowHud()
     {
+        // The pointer too: a menu opened from here inherits the hidden cursor, and a right click after the controls
+        // faded opened one with no pointer over it.
+        Cursor = null;
         if (!_isHudVisible)
         {
             _isHudVisible = true;
@@ -295,6 +299,12 @@ internal sealed partial class PhotoViewerView : UserControl
         // The filmstrip stays while the pointer is on it; the text card while text is shown.
         if (_filmstrip.KeepsChrome || _isTextMode)
         {
+            return;
+        }
+        // A menu is open (the photo's context menu): the controls and the pointer stay until it closes.
+        if (Support.OpenPopups.Any)
+        {
+            _hudTimer.Start();
             return;
         }
         _isHudVisible = false;

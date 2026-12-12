@@ -141,7 +141,7 @@ internal sealed partial class BrowserPane : UserControl
     private static (long? Root, long? Folder, long? Album) Place(LibraryModel model) =>
         (model.State.RootId, model.State.FolderId, model.State.AlbumId);
 
-    /// <summary>Another folder or album shows: its files come in from a little below.</summary>
+    /// <summary>Another folder or album shows: its tiles come in as a wave (W-138), a list from a little below.</summary>
     private void EnterIfMoved()
     {
         if (Model is not { } model || Place(model) is var place && place == _place)
@@ -152,7 +152,14 @@ internal sealed partial class BrowserPane : UserControl
         _place = place;
         if (!first && model.HasRoots)
         {
-            Support.Animate.Appear(FilesScroller, dy: Design.JGSpacing.Xs);
+            if (ReferenceEquals(FilesScroller, GridScroller))
+            {
+                TileGrid.Wave();
+            }
+            else
+            {
+                Support.Animate.Appear(FilesScroller, dy: Design.JGSpacing.Xs);
+            }
         }
     }
 

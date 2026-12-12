@@ -122,6 +122,15 @@ public sealed record AppSettings
     /// <summary>Quick Preview starts video and audio by itself.</summary>
     public bool AutoplayInPreview { get; set; } = true;
 
+    /// <summary>The audio player shows the song's text beside the cover (W-137), toggled with L.</summary>
+    public bool ShowsLyrics { get; set; }
+
+    /// <summary>
+    /// Song texts may be looked up at lrclib.net (W-137): null until the player asked, then the answer (Settings →
+    /// Playback changes it). Only the playing song's title, artist, album and length are sent.
+    /// </summary>
+    public bool? LyricsOnline { get; set; }
+
     /// <summary>Decor: "+" marks at the corners of selected tiles.</summary>
     public bool CrosshairMarks { get; set; }
 
@@ -136,6 +145,24 @@ public sealed record AppSettings
 
     /// <summary>A heavily blurred cover art behind audio files (defaults = the Performance preset).</summary>
     public bool CoverBackdrop { get; set; }
+
+    /// <summary>
+    /// Behind songs, slow waves in the cover's colors that the song's lows (0–200 Hz) push and brighten (W-139; on in the
+    /// Beauty preset).
+    /// </summary>
+    public bool LiveBackdrop { get; set; }
+
+    /// <summary>Frames a second the live backdrop draws: 15, 30 or 60, or 0 for every refresh of the screen (W-144).</summary>
+    public int LiveBackdropFps { get; set; } = 30;
+
+    /// <summary>
+    /// With a song's text shown, the cover and the text are each turned away from the viewer toward the middle of the
+    /// window, in a strong perspective: larger at the window's sides, smaller toward its middle (W-145).
+    /// </summary>
+    public bool LyricsInPerspective { get; set; } = true;
+
+    /// <summary>With <see cref="LyricsInPerspective"/>, the cover turns too; off, only the text turns (owner, 2026-12-12).</summary>
+    public bool CoverInPerspective { get; set; } = true;
 
     /// <summary>Quick Preview stays above every window (W-90), unless its pin is turned off (owner, 0.6.1).</summary>
     public bool QuickPreviewOnTop { get; set; } = true;
@@ -221,6 +248,7 @@ public static class AppearancePresets
         return settings with
         {
             CoverBackdrop = beauty,
+            LiveBackdrop = beauty,
             FilmstripReveal = beauty ? FilmstripReveal.Automatic : FilmstripReveal.Button,
             SwipeAnimation = beauty,
             GridAnimation = beauty,

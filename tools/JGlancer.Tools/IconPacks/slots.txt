@@ -59,6 +59,7 @@ Segment | Player | Select a segment | data_array | cut | material
 Fades | Player | Fade the ends | blur_linear | gradient | material
 Frame | Player | Save the frame | photo_camera | camera | material
 Subtitles | Player | Subtitles | subtitles | closed-caption | material
+Lyrics | Player | Song text | lyrics | microphone | material
 AudioTracks | Player | Audio tracks | equalizer | equalizer | material
 General | Settings | General | settings | settings | material
 Appearance | Settings | Appearance | contrast | contrast | material

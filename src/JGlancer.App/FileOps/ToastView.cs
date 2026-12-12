@@ -27,7 +27,7 @@ internal sealed class ToastView : Border
         VerticalAlignment = VerticalAlignment.Bottom;
         Margin = new Thickness(JGSpacing.M, 0, JGSpacing.M, JGSpacing.L + JGMetrics.FooterHeight);
         MaxWidth = JGMetrics.ReadableTextWidth;
-        CornerRadius = new CornerRadius(JGMetrics.RadiusLarge);
+        CornerRadius = JGLayout.RadiusMedium;
         BorderThickness = new Thickness(JGMetrics.OutlineWidth);
         ClipToBounds = true;
         BoxShadow = new BoxShadows(new BoxShadow { Blur = JGMetrics.ToastShadowRadius, Color = Color.FromArgb((byte)(255 * JGMetrics.ToastShadowOpacity), 0, 0, 0) });
@@ -101,7 +101,7 @@ internal sealed class ToastView : Border
         _bar.Width = Bounds.Width * (toast.Progress ?? 0);
     }
 
-    // The toast fades in and out in FadeDuration, ease-out; at once without motion (macOS MAC-035).
+    // The toast fades in and out in FadeDuration; at once without motion (macOS MAC-035).
     private void FadeIn()
     {
         _hiding = false;
@@ -110,12 +110,18 @@ internal sealed class ToastView : Border
             return;
         }
         UseTransitions();
-        if (!IsVisible)
+        var arriving = !IsVisible;
+        if (arriving)
         {
             Opacity = 0;
             IsVisible = true;
         }
         Opacity = 1;
+        if (arriving)
+        {
+            // It rises the last few pixels into place as it fades in (W-138).
+            Support.Animate.Appear(this, dy: JGSpacing.S);
+        }
     }
 
     private void FadeOut()

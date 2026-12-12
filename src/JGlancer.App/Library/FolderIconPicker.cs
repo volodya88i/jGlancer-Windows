@@ -74,7 +74,7 @@ internal sealed class FolderIconPicker : Window
             grid.Children.Add(button);
         }
 
-        _emoji = new TextBox { Width = JGMetrics.FolderIconButtonSide * 2, PlaceholderText = L.T("Emoji"), FontFamily = JGFonts.Emoji };
+        _emoji = new TextBox { Width = JGMetrics.FolderIconButtonSide * 3, PlaceholderText = L.T("Emoji"), FontFamily = JGFonts.Emoji };
         AutomationProperties.SetName(_emoji, L.T("Emoji"));
         _emoji.TextChanged += async (_, _) => await UseEmojiAsync();
         var emojiPanel = new Button { Content = L.T("Emoji & Symbols"), Classes = { "tertiary" } };

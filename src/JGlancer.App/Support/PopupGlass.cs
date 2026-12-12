@@ -23,10 +23,27 @@ internal static class PopupGlass
     /// <summary>The class of the popup look's border in the control themes (JGStyles: menus and panels).</summary>
     public const string PopupBorderClass = "popupSurface";
 
+    /// <summary>
+    /// The window is pictured at this share of its size on each side: the blur hides the detail anyway, and a sixteenth
+    /// of the pixels keeps a menu or tooltip from stalling the app while it opens (at full size, over a song's live
+    /// backdrop, every one froze it).
+    /// </summary>
+    private const double PictureScale = 0.25;
+
+    /// <summary>How long the last glass took (milliseconds; the developer's `--live-check`).</summary>
+    public static double LastMilliseconds { get; private set; }
+
     public static void Install() =>
         Control.LoadedEvent.AddClassHandler<PopupRoot>((root, _) => Dispatcher.UIThread.Post(() => Apply(root), DispatcherPriority.Loaded));
 
     private static void Apply(PopupRoot root)
+    {
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        Frost(root);
+        LastMilliseconds = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+    }
+
+    private static void Frost(PopupRoot root)
     {
         // A submenu's parent is the menu: the window under both is what shows through.
         var owner = root.ParentTopLevel;
@@ -44,7 +61,7 @@ internal static class PopupGlass
         {
             return;
         }
-        var scale = owner.RenderScaling;
+        var scale = owner.RenderScaling * PictureScale;
         var size = new PixelSize((int)Math.Ceiling(owner.ClientSize.Width * scale), (int)Math.Ceiling(owner.ClientSize.Height * scale));
         if (size.Width <= 0 || size.Height <= 0)
         {
@@ -65,7 +82,7 @@ internal static class PopupGlass
         }
     }
 
-    /// <summary>The window as it shows now, in device pixels.</summary>
+    /// <summary>The window as it shows now, at <paramref name="scale"/> pixels a DIP.</summary>
     private static SKImage TakePicture(TopLevel owner, PixelSize size, double scale)
     {
         using var target = new RenderTargetBitmap(size, new Vector(96 * scale, 96 * scale));

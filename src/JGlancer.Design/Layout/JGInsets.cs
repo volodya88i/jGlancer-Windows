@@ -36,7 +36,7 @@ public static class JGInsets
     public static Thickness FlagBesideName { get; } = new(JGSpacing.Xs, JGSpacing.Xxs, 0, 0);
 
     /// <summary>Inside the top bar's search capsule.</summary>
-    public static Thickness SearchField { get; } = new(JGSpacing.Xs, 0);
+    public static Thickness SearchField { get; } = new(JGSpacing.S, 0);
 
     /// <summary>The app icon in the title bar.</summary>
     public static Thickness TitleBarIcon { get; } = new(JGSpacing.S, 0, JGSpacing.Xs, 0);
@@ -65,6 +65,9 @@ public static class JGInsets
     /// <summary>Inside the preview pane: no top, its header row is <see cref="JGMetrics.BarHeight"/> high like the top bar's.</summary>
     public static Thickness PreviewPane { get; } = new(JGSpacing.M, 0, JGSpacing.M, JGSpacing.M);
 
+    /// <summary>Inside a Settings group's card (W-138).</summary>
+    public static Thickness SettingsCard { get; } = new(JGSpacing.M);
+
     /// <summary>Inside the Get Info window (macOS: l around, m more on top).</summary>
     public static Thickness Info { get; } = new(JGSpacing.L, JGSpacing.L + JGSpacing.M, JGSpacing.L, JGSpacing.L);
 
@@ -86,8 +89,11 @@ public static class JGInsets
     /// <summary>A small label on a scrim over a picture.</summary>
     public static Thickness Badge { get; } = new(JGSpacing.Xs, JGSpacing.Xxs);
 
-    /// <summary>A drop-down button: its label and its icon.</summary>
-    public static Thickness Button { get; } = new(JGSpacing.S, 0);
+    /// <summary>Around the glyph of a round icon button: a compact-height circle.</summary>
+    public static Thickness IconButton { get; } = new((JGMetrics.ControlHeightCompact - JGMetrics.IconSize) / 2);
+
+    /// <summary>A pill button or chip: its label (and icon) clear of the round ends (W-138).</summary>
+    public static Thickness Button { get; } = new(JGSpacing.M, 0);
 
     /// <summary>
     /// Mono text beside icons in the players' control rows: JetBrains Mono sits a pixel high in its line box, so its letters'
@@ -119,6 +125,13 @@ public static class JGInsets
 
     /// <summary>Round the size map under its header: a little at the sides and the bottom.</summary>
     public static Thickness SizeMapContent { get; } = new(JGSpacing.Xs, 0, JGSpacing.Xs, JGSpacing.Xs);
+
+    /// <summary>The app's body under the title bar (W-141: the title bar lies over it).</summary>
+    public static Thickness UnderTitleBar { get; } = new(0, JGMetrics.TitleBarHeight, 0, 0);
+
+    /// <summary>The folded sidebar's Show Sidebar button: a round icon button centred in the strip's first row.</summary>
+    public static Thickness SidebarShowButton { get; } = new(
+        (JGMetrics.SidebarStripWidth - JGMetrics.ControlHeightCompact) / 2, (JGMetrics.BarHeight - JGMetrics.ControlHeightCompact) / 2, 0, 0);
 
     /// <summary>The sidebar's fold button at the right of its first header row (macOS D-128), centred in the row.</summary>
     public static Thickness SidebarFoldButton { get; } = new(0, (JGMetrics.BarHeight - JGMetrics.ControlHeightCompact) / 2, JGSpacing.Xs, 0);

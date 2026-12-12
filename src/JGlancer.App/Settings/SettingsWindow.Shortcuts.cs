@@ -47,7 +47,7 @@ internal sealed partial class SettingsWindow
         return [ShortcutGroup(L.T("Files"), ShortcutCommands.Files), flags, ShortcutGroup(L.T("Library"), ShortcutCommands.Library), footer];
     }
 
-    private StackPanel ShortcutGroup(string title, IReadOnlyList<ShortcutCommand> commands)
+    private SettingsGroup ShortcutGroup(string title, IReadOnlyList<ShortcutCommand> commands)
     {
         var rows = new StackPanel();
         for (var i = 0; i < commands.Count; i++)

@@ -41,9 +41,24 @@ internal sealed partial class MediaViewerView : UserControl
         InitializeComponent();
         FailedText.Text = L.T("Can't play this file.");
         _framePreview = new ScrubFramePreview(Scrubber, Root);
+        Backdrop.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsVisibleProperty)
+            {
+                NotifyBackdropUnder();
+            }
+        };
+        Live.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsVisibleProperty)
+            {
+                NotifyBackdropUnder();
+            }
+        };
         _chromeTimer = new DispatcherTimer(TimeSpan.FromSeconds(JGMetrics.HudIdleSeconds), DispatcherPriority.Normal, (_, _) => HideChrome());
         _chromeTimer.Stop();
         _filmstrip = new FilmstripRevealer(FilmstripToggle, FilmstripToggleGlyph, FilmstripPanel, Strip);
+        SetUpLyrics();
 
         TopBar.BackRequested += (_, _) =>
         {
@@ -107,6 +122,10 @@ internal sealed partial class MediaViewerView : UserControl
         // The swipe works anywhere over the audio stage area, not only on the cover (macOS).
         SetUpPager();
         PointerPressed += OnStagePressed;
+        // A press anywhere (a right click for the menu too) brings the controls and the pointer back first: a menu opened
+        // from here inherits the hidden cursor.
+        AddHandler(PointerPressedEvent, (_, _) => ShowChrome(), Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(ContextRequestedEvent, (_, _) => ShowChrome(), Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         PointerMoved += OnStageMoved;
         AddHandler(PointerWheelChangedEvent, OnVideoWheel, Avalonia.Interactivity.RoutingStrategies.Bubble);
         PointerReleased += (_, e) =>
@@ -158,6 +177,34 @@ internal sealed partial class MediaViewerView : UserControl
     /// <summary>Alt+"‹ Library" in the audio player: the song goes on in the mini player (macOS D-92).</summary>
     public event EventHandler<MediaViewerModel>? MiniPlayerRequested;
 
+    /// <summary>A song's backdrop (the blurred cover or the live waves) is shown: it can run under a clear title bar (W-141).</summary>
+    public bool BackdropUnderTitleBar => _model?.Kind == MediaKind.Audio && (Backdrop.IsVisible || Live.IsVisible);
+
+    /// <summary><see cref="BackdropUnderTitleBar"/> changed.</summary>
+    public event EventHandler? BackdropUnderTitleBarChanged;
+
+    private bool _backdropUnder;
+
+    /// <summary>The height of a clear title bar over the viewer: the controls start below it, the top bar's scrim fills it.</summary>
+    public double TopInset
+    {
+        set
+        {
+            Chrome.Margin = new Thickness(0, value, 0, 0);
+            TitleBand.Height = value;
+            TitleBand.IsVisible = value > 0;
+        }
+    }
+
+    private void NotifyBackdropUnder()
+    {
+        if (BackdropUnderTitleBar != _backdropUnder)
+        {
+            _backdropUnder = BackdropUnderTitleBar;
+            BackdropUnderTitleBarChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
     /// <summary>F11, double-click or the button: the window toggles full screen.</summary>
     public event EventHandler? FullScreenRequested;
 
@@ -195,6 +242,9 @@ internal sealed partial class MediaViewerView : UserControl
             }
             // mpv lets go of the HDR window before its player or surface changes.
             LeaveHdr();
+            _lyricsSearch?.Cancel();
+            (_lyricsFor, _lyricsWaitingFor) = (null, null);
+            _lyricsPane.Clear();
             _model = value;
             Strip.Model = value;
             UpdatePagerAnimation();
@@ -246,6 +296,7 @@ internal sealed partial class MediaViewerView : UserControl
                 Scrubber.EndEdgeMovesPlayhead = model.Kind == MediaKind.Video;
             }
             OnModelChanged(this, EventArgs.Empty);
+            UpdateLyrics();
         }
     }
 
@@ -256,6 +307,7 @@ internal sealed partial class MediaViewerView : UserControl
         {
             Chrome.Transitions = [Fade()];
             TopBar.Transitions = [Fade()];
+            TransportRow.Transitions = [Fade()];
             FilmstripPanel.Transitions = [Fade()];
         }
         _filmstrip.Attach();
@@ -271,7 +323,8 @@ internal sealed partial class MediaViewerView : UserControl
     private void OnSettingsChanged(object? sender, (Core.Settings.AppSettings Old, Core.Settings.AppSettings New) change)
     {
         UpdatePagerAnimation();
-        Backdrop.IsVisible = (BackdropImage.Source ?? BackdropBelow.Source) is not null && change.New.CoverBackdrop;
+        Backdrop.IsVisible = (BackdropImage.Source ?? BackdropBelow.Source) is not null && change.New.CoverBackdrop && !Live.IsVisible;
+        UpdateLiveBackdrop();
         if (change.Old.Waveform != change.New.Waveform || change.Old.VideoWaveform != change.New.VideoWaveform)
         {
             ApplyWaveformStyle();
@@ -281,6 +334,11 @@ internal sealed partial class MediaViewerView : UserControl
             }
         }
         Scrubber.WheelZoomsAlone = change.New.TimelineWheelZoom;
+        OnLyricsSettingsChanged(change.Old, change.New);
+        if (change.Old.LyricsInPerspective != change.New.LyricsInPerspective || change.Old.CoverInPerspective != change.New.CoverInPerspective)
+        {
+            ApplyLyricsLayout();
+        }
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -332,11 +390,16 @@ internal sealed partial class MediaViewerView : UserControl
         }
         ShowChrome();
         UpdateControls();
+        UpdateLyrics();
+        UpdateLiveBackdrop();
     }
 
     private void OnPlaybackChanged(object? sender, EventArgs e)
     {
         UpdateControls();
+        UpdateLyrics();
+        ReportLyricsTime();
+        ReportLiveTime();
         // Another file, or its picture is known now: HDR only for HDR video; its tracks.
         if (IsVideo)
         {
@@ -355,6 +418,8 @@ internal sealed partial class MediaViewerView : UserControl
     private void OnTimeChanged(object? sender, double seconds)
     {
         Scrubber.Time = seconds;
+        ReportLyricsTime();
+        ReportLiveTime();
         // The label changes once a second: no text layout per frame.
         var second = (long)Math.Floor(seconds);
         if (second != _shownSecond)
@@ -467,6 +532,7 @@ internal sealed partial class MediaViewerView : UserControl
         var cancel = new CancellationTokenSource();
         _artwork = cancel;
         SetCover(null, known: false);
+        Live.SetBass(null);
         // The old song's wave settles into a line, and the next one rises from it once read (W-82).
         _peaks = null;
         ApplyWaveformStyle();
@@ -508,6 +574,15 @@ internal sealed partial class MediaViewerView : UserControl
             var (lows, highs) = WaveformMath.Peaks(samples);
             _peaks = new JGWaveformPeaks(lows, highs);
             ApplyWaveformStyle();
+            if (_model?.Kind == MediaKind.Audio)
+            {
+                // The lows for the live backdrop, from the same samples (a few milliseconds a minute of song).
+                var bass = await Task.Run(() => BassEnvelope.From(samples, JGlancer.Mpv.MpvAudioDecoder.SamplesPerSecond));
+                if (!cancel.IsCancellationRequested)
+                {
+                    Live.SetBass(bass);
+                }
+            }
         }
     }
 
@@ -545,7 +620,59 @@ internal sealed partial class MediaViewerView : UserControl
         {
             // A tiny copy stretched over the window blurs like frosted glass, without a blur effect redrawn every frame.
             SetBackdrop(cover?.CreateScaledBitmap(new PixelSize(BackdropPixels, BackdropPixels), Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality));
+            Live.SetPalette(cover is null ? null : Palette(cover));
         }
+    }
+
+    // MARK: Live backdrop (W-139)
+
+    private const int PalettePixels = 16;
+
+    /// <summary>Settings → Appearance → Live backdrop, for songs; never in a contrast theme (no decoration there).</summary>
+    private void UpdateLiveBackdrop()
+    {
+        var settings = Settings.SettingsStore.Current.Settings;
+        Live.IsVisible = _model?.Kind == MediaKind.Audio && settings.LiveBackdrop && !JGTheme.IsContrastTheme;
+        Live.FramesPerSecond = settings.LiveBackdropFps;
+        // The waves are soft already: no frosting over them (a GPU pass on each of their frames).
+        TopBar.IsFrosted = !Live.IsVisible;
+        FilmstripBlur.IsVisible = !Live.IsVisible;
+        // The waves are opaque: the blurred cover under them would only cost a repaint every frame.
+        Backdrop.IsVisible = settings.CoverBackdrop && !Live.IsVisible && (BackdropImage.Source ?? BackdropNeighbor.Source ?? BackdropBelow.Source) is not null;
+        ReportLiveTime();
+    }
+
+    private void ReportLiveTime()
+    {
+        if (Live.IsVisible && _model is { } model)
+        {
+            Live.Report(model.Playback.CurrentTime, model.Playback.MovingRate);
+        }
+    }
+
+    /// <summary>The cover's colors, from a 16 × 16 copy.</summary>
+    private static uint[]? Palette(Avalonia.Media.Imaging.Bitmap cover)
+    {
+        using var small = cover.CreateScaledBitmap(new PixelSize(PalettePixels, PalettePixels), Avalonia.Media.Imaging.BitmapInterpolationMode.MediumQuality);
+        var stride = PalettePixels * 4;
+        var pixels = new byte[stride * PalettePixels];
+        var handle = System.Runtime.InteropServices.GCHandle.Alloc(pixels, System.Runtime.InteropServices.GCHandleType.Pinned);
+        try
+        {
+            small.CopyPixels(new PixelRect(0, 0, PalettePixels, PalettePixels), handle.AddrOfPinnedObject(), pixels.Length, stride);
+        }
+        finally
+        {
+            handle.Free();
+        }
+        if (small.Format == Avalonia.Platform.PixelFormat.Rgba8888)
+        {
+            for (var i = 0; i < pixels.Length; i += 4)
+            {
+                (pixels[i], pixels[i + 2]) = (pixels[i + 2], pixels[i]);
+            }
+        }
+        return CoverPalette.From(pixels);
     }
 
     /// <summary>
@@ -575,7 +702,7 @@ internal sealed partial class MediaViewerView : UserControl
         {
             Fade(BackdropImage, 1);
         }
-        Backdrop.IsVisible = (backdrop ?? BackdropBelow.Source) is not null && settings.CoverBackdrop;
+        Backdrop.IsVisible = (backdrop ?? BackdropBelow.Source) is not null && settings.CoverBackdrop && !Live.IsVisible;
     }
 
     /// <summary>Sets the opacity without a transition.</summary>
@@ -625,7 +752,7 @@ internal sealed partial class MediaViewerView : UserControl
 
     /// <summary>Settings → Appearance: the neighbor slides in while swiping (Beauty), or the song changes at once.</summary>
     private void UpdatePagerAnimation() =>
-        _pager.IsAnimated = !IsVideo && Settings.Motion.Enabled && Settings.SettingsStore.Current.Settings.SwipeAnimation;
+        _pager.IsAnimated = !IsVideo && !_perspectiveShown && Settings.Motion.Enabled && Settings.SettingsStore.Current.Settings.SwipeAnimation;
 
     private void ShowSwipe()
     {
@@ -635,6 +762,12 @@ internal sealed partial class MediaViewerView : UserControl
         {
             // Videos page at once: nothing slides.
             return;
+        }
+        if (_perspectiveShown)
+        {
+            // Nor songs in perspective (W-145): sliding along the turned stage would cross its vanishing line.
+            offset = 0;
+            neighbor = 0;
         }
         ((Avalonia.Media.TranslateTransform)AudioStage.RenderTransform!).X = offset;
         NeighborStage.IsVisible = neighbor != 0;
@@ -744,7 +877,7 @@ internal sealed partial class MediaViewerView : UserControl
         {
             BackdropImage.Opacity = BackdropNeighbor.Source is null ? 1 - progress : 1;
         }
-        Backdrop.IsVisible = settings.CoverBackdrop && (BackdropImage.Source ?? BackdropNeighbor.Source ?? BackdropBelow.Source) is not null;
+        Backdrop.IsVisible = settings.CoverBackdrop && !Live.IsVisible && (BackdropImage.Source ?? BackdropNeighbor.Source ?? BackdropBelow.Source) is not null;
     }
 
     /// <summary>The swipe completed: the neighbor's backdrop (fully shown by now) becomes the current one.</summary>
@@ -1064,6 +1197,10 @@ internal sealed partial class MediaViewerView : UserControl
         {
             _ = SaveFrameAsync(copy: command == MediaCommand.CopyFrame);
         }
+        else if (command == MediaCommand.ToggleLyrics)
+        {
+            ToggleLyrics();
+        }
         else
         {
             _model?.Perform(command);
@@ -1101,6 +1238,7 @@ internal sealed partial class MediaViewerView : UserControl
             Key.S when !alt && SegmentButton.IsEnabled => MediaCommand.ToggleSegment,
             Key.P when !alt && FrameButton.IsVisible => e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? MediaCommand.CopyFrame : MediaCommand.SaveFrame,
             Key.M when !alt => MediaCommand.ToggleMute,
+            Key.L when !alt && _model?.Kind == MediaKind.Audio => MediaCommand.ToggleLyrics,
             _ => null,
         };
         if (command is { } run)
@@ -1166,6 +1304,7 @@ internal sealed partial class MediaViewerView : UserControl
     /// </summary>
     private void ShowChrome()
     {
+        Cursor = null;
         if (!_isChromeVisible)
         {
             _isChromeVisible = true;
@@ -1174,6 +1313,8 @@ internal sealed partial class MediaViewerView : UserControl
         }
         TopBar.Opacity = 1;
         TopBar.IsHitTestVisible = true;
+        TransportRow.Opacity = 1;
+        TransportRow.IsHitTestVisible = true;
         _chromeTimer.Stop();
         if (_model is { Kind: MediaKind.Audio } || (_model is { Kind: MediaKind.Video } model && model.Playback.IsPlaying))
         {
@@ -1184,12 +1325,26 @@ internal sealed partial class MediaViewerView : UserControl
     private void HideChrome()
     {
         _chromeTimer.Stop();
+        // A menu is open (a context menu, a track list): the controls and the pointer stay until it closes.
+        if (Support.OpenPopups.Any)
+        {
+            _chromeTimer.Start();
+            return;
+        }
         if (_model is { Kind: MediaKind.Audio })
         {
-            if (!TopBar.IsPointerOver)
+            // The top bar and the buttons under the timeline fade (owner, 2026-12-12); the timeline stays. Not while the
+            // pointer is on them.
+            if (!TopBar.IsPointerOver && !ControlsPanel.IsPointerOver)
             {
                 TopBar.Opacity = 0;
                 TopBar.IsHitTestVisible = false;
+                TransportRow.Opacity = 0;
+                TransportRow.IsHitTestVisible = false;
+            }
+            else
+            {
+                _chromeTimer.Start();
             }
             return;
         }

@@ -3,16 +3,20 @@
         xmlns:d="using:JGlancer.Design"
         xmlns:conv="using:Avalonia.Controls.Converters"
         x:Class="JGlancer.Design.JGStyles">
-  <!-- Control themes of the design system (DESIGN.md §5–7). Colors come only from the JG.* token brushes,
-       sizes only from JGMetrics / JGSpacing. -->
+  <!-- Control themes of the design system (DESIGN.md §5–7, restyled after fakom.art in 0.7.0, W-138): hairline buttons,
+       chips and cards, round icon buttons. Corners follow one system (W-140, JGLayout): surfaces 12, controls and the
+       items in surfaces 8, nested shapes the outer radius less the gap. Colors come only from the JG.* token brushes, sizes
+       only from JGMetrics / JGSpacing / JGLayout. -->
   <Styles.Resources>
     <ResourceDictionary>
-      <CornerRadius x:Key="JG.radius.small">6</CornerRadius>
-      <CornerRadius x:Key="JG.radius.medium">8</CornerRadius>
-      <CornerRadius x:Key="JG.radius.large">12</CornerRadius>
+      <!-- JGMetrics.RadiusSmall / Medium / Pill (ComponentTests keeps them equal): controls, surfaces, circles. -->
+      <CornerRadius x:Key="JG.radius.small">8</CornerRadius>
+      <CornerRadius x:Key="JG.radius.medium">12</CornerRadius>
+      <CornerRadius x:Key="JG.radius.pill">999</CornerRadius>
       <SolidColorBrush x:Key="JG.captionCloseHover" Color="{x:Static d:JGTheme.CaptionCloseHoverColor}" />
 
-      <!-- Buttons: primary (text.primary block, bg.base label), secondary (outline), tertiary (text only). -->
+      <!-- Buttons, 8-radius like the menus' items: primary (text.primary, a bg.base label), secondary (a hairline
+           outline), tertiary (text only); icon buttons are circles. -->
       <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource JG.text.primary}" />
@@ -44,6 +48,10 @@
               <ContentPresenter.Transitions>
                 <Transitions>
                   <d:JGBrushTransition Property="Background" Duration="{x:Static d:JGMetrics.HoverFade}" />
+                  <d:JGBrushTransition Property="BorderBrush" Duration="{x:Static d:JGMetrics.HoverFade}" />
+                  <!-- The hover lift of primary buttons (JGTheme.SetMotion). -->
+                  <TransformOperationsTransition Property="RenderTransform" Duration="{x:Static d:JGMetrics.LiftDuration}"
+                                                 Easing="{x:Static d:JGMotion.Ease}" />
                 </Transitions>
               </ContentPresenter.Transitions>
             </ContentPresenter>
@@ -51,6 +59,7 @@
         </Setter>
         <Style Selector="^:pointerover">
           <Setter Property="Background" Value="{DynamicResource JG.bg.raised}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource JG.text.tertiary}" />
         </Style>
         <Style Selector="^:pressed">
           <Setter Property="Opacity" Value="{x:Static d:JGMetrics.PressedOpacity}" />
@@ -65,10 +74,11 @@
           <Setter Property="Background" Value="{DynamicResource JG.text.primary}" />
           <Setter Property="Foreground" Value="{DynamicResource JG.bg.base}" />
           <Setter Property="BorderThickness" Value="0" />
+          <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="^.primary:pointerover">
           <Setter Property="Background" Value="{DynamicResource JG.text.primary}" />
-          <Setter Property="Opacity" Value="0.9" />
+          <Setter Property="Opacity" Value="{x:Static d:JGMetrics.PrimaryHoverOpacity}" />
         </Style>
         <Style Selector="^.tertiary">
           <Setter Property="BorderThickness" Value="0" />
@@ -76,9 +86,13 @@
         </Style>
         <Style Selector="^.icon">
           <Setter Property="BorderThickness" Value="0" />
-          <Setter Property="Padding" Value="6" />
+          <Setter Property="Padding" Value="{x:Static d:JGInsets.IconButton}" />
           <Setter Property="MinHeight" Value="0" />
-          <Setter Property="CornerRadius" Value="{StaticResource JG.radius.small}" />
+          <!-- A circle: the glyph and an even padding make a square, centred instead of stretched to the bar's height
+               (stretched, it was a tall oval; owner, 2026-12-12). -->
+          <Setter Property="CornerRadius" Value="{StaticResource JG.radius.pill}" />
+          <Setter Property="HorizontalAlignment" Value="Center" />
+          <Setter Property="VerticalAlignment" Value="Center" />
           <Setter Property="Foreground" Value="{DynamicResource JG.text.secondary}" />
         </Style>
         <Style Selector="^.icon:pointerover">
@@ -91,16 +105,15 @@
           <Setter Property="MinHeight" Value="0" />
           <Setter Property="Width" Value="{x:Static d:JGMetrics.ControlHeight}" />
           <Setter Property="Height" Value="{x:Static d:JGMetrics.ControlHeight}" />
-          <Setter Property="CornerRadius" Value="{StaticResource JG.radius.small}" />
+          <Setter Property="CornerRadius" Value="{StaticResource JG.radius.pill}" />
           <Setter Property="Foreground" Value="{DynamicResource JG.text.primary}" />
         </Style>
         <!-- A viewer toggle that is on (loop, play next): the accent glyph (macOS ViewerIconButton isOn). -->
         <Style Selector="^.viewer.on">
           <Setter Property="Foreground" Value="{DynamicResource JG.accent.text}" />
         </Style>
-        <!-- The photo viewer's round ‹ › at the sides, on the scrim. -->
+        <!-- The photo viewer's round ‹ › at the sides, on the scrim, in a hairline ring. -->
         <Style Selector="^.page">
-          <Setter Property="BorderThickness" Value="0" />
           <Setter Property="Padding" Value="0" />
           <Setter Property="MinHeight" Value="0" />
           <Setter Property="Width" Value="{x:Static d:JGMetrics.PageButtonSide}" />
@@ -108,9 +121,13 @@
           <Setter Property="CornerRadius" Value="{x:Static d:JGLayout.PageButtonRadius}" />
           <Setter Property="Background" Value="{DynamicResource JG.overlay.scrim}" />
           <Setter Property="Foreground" Value="{DynamicResource JG.text.primary}" />
+          <!-- A hairline ring, so the circle shows over black (W-138). -->
+          <Setter Property="BorderThickness" Value="{x:Static d:JGInsets.Outline}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource JG.line.strong}" />
         </Style>
         <Style Selector="^.page:pointerover">
           <Setter Property="Background" Value="{DynamicResource JG.overlay.scrim}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource JG.text.tertiary}" />
         </Style>
         <!-- The chevron above a filmstrip in Button mode (macOS FilmstripToggle): hides and shows it. -->
         <Style Selector="^.filmstripToggle">
@@ -120,36 +137,45 @@
           <Setter Property="Width" Value="{x:Static d:JGMetrics.FilmstripToggleWidth}" />
           <Setter Property="Height" Value="{x:Static d:JGMetrics.FilmstripToggleHeight}" />
           <Setter Property="Margin" Value="0,0,0,4" />
-          <Setter Property="CornerRadius" Value="{StaticResource JG.radius.small}" />
+          <Setter Property="CornerRadius" Value="{StaticResource JG.radius.pill}" />
           <Setter Property="Background" Value="{DynamicResource JG.overlay.scrim}" />
           <Setter Property="Foreground" Value="{DynamicResource JG.text.primary}" />
         </Style>
         <Style Selector="^.filmstripToggle:pointerover">
           <Setter Property="Background" Value="{DynamicResource JG.overlay.scrim}" />
         </Style>
-        <!-- One choice of a segmented picker (Settings): the chosen one raised in primary text, the others quiet. -->
+        <!-- One choice of a segmented picker (Settings), in an 8-radius hairline track, its corners the track's less the
+             gap (W-140); the chosen one inverted like the primary button. In a sliding track (.slides) its shape is drawn
+             by the track, so it can glide between choices. -->
         <Style Selector="^.segment">
           <Setter Property="BorderThickness" Value="0" />
           <Setter Property="MinHeight" Value="{x:Static d:JGMetrics.ControlHeightCompact}" />
-          <Setter Property="CornerRadius" Value="{StaticResource JG.radius.small}" />
+          <Setter Property="CornerRadius" Value="{x:Static d:JGLayout.SegmentInner}" />
           <Setter Property="Foreground" Value="{DynamicResource JG.text.secondary}" />
           <Setter Property="FontWeight" Value="Normal" />
         </Style>
-        <Style Selector="^.segment.on">
-          <Setter Property="Background" Value="{DynamicResource JG.bg.raised}" />
+        <Style Selector="^.segment:pointerover">
+          <Setter Property="Background" Value="Transparent" />
           <Setter Property="Foreground" Value="{DynamicResource JG.text.primary}" />
+        </Style>
+        <Style Selector="^.segment.on">
+          <Setter Property="Background" Value="{DynamicResource JG.text.primary}" />
+          <Setter Property="Foreground" Value="{DynamicResource JG.bg.base}" />
           <Setter Property="FontWeight" Value="Medium" />
+        </Style>
+        <Style Selector="^.segment.on.slides">
+          <Setter Property="Background" Value="Transparent" />
         </Style>
         <!-- A large choice card (the Performance / Beauty looks): hairline, the chosen one edged in the accent. -->
         <Style Selector="^.card">
           <Setter Property="Background" Value="{DynamicResource JG.bg.panel}" />
           <Setter Property="BorderBrush" Value="{DynamicResource JG.line.hair}" />
-          <Setter Property="CornerRadius" Value="{StaticResource JG.radius.large}" />
+          <Setter Property="CornerRadius" Value="{StaticResource JG.radius.medium}" />
           <Setter Property="HorizontalContentAlignment" Value="Stretch" />
           <Setter Property="FontWeight" Value="Normal" />
         </Style>
         <Style Selector="^.card:pointerover">
-          <Setter Property="Background" Value="{DynamicResource JG.bg.panel}" />
+          <Setter Property="Background" Value="{DynamicResource JG.bg.raised}" />
           <Setter Property="BorderBrush" Value="{DynamicResource JG.line.strong}" />
         </Style>
         <Style Selector="^.card.on">
@@ -417,10 +443,13 @@
         </Setter>
       </ControlTheme>
 
-      <!-- Filter toggles, in words (Video, Photo, Audio, Everywhere): quiet until chosen, then raised in primary text. -->
+      <!-- Filter toggles, in words (Video, Photo, Audio, Everywhere): hairline, 8-radius like buttons, until chosen,
+           then inverted. -->
       <ControlTheme x:Key="JG.chip" TargetType="ToggleButton">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource JG.text.secondary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource JG.line.strong}" />
+        <Setter Property="BorderThickness" Value="{x:Static d:JGInsets.Outline}" />
         <Setter Property="Height" Value="{x:Static d:JGMetrics.ControlHeightCompact}" />
         <Setter Property="Padding" Value="{x:Static d:JGInsets.Button}" />
         <Setter Property="CornerRadius" Value="{StaticResource JG.radius.small}" />
@@ -431,11 +460,14 @@
           <ControlTemplate>
             <Border Name="PART_Root"
                     Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
                     CornerRadius="{TemplateBinding CornerRadius}"
                     Padding="{TemplateBinding Padding}">
               <Border.Transitions>
                 <Transitions>
                   <d:JGBrushTransition Property="Background" Duration="{x:Static d:JGMetrics.HoverFade}" />
+                  <d:JGBrushTransition Property="BorderBrush" Duration="{x:Static d:JGMetrics.HoverFade}" />
                 </Transitions>
               </Border.Transitions>
               <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center">
@@ -450,28 +482,29 @@
         </Setter>
         <Style Selector="^:pointerover">
           <Setter Property="Foreground" Value="{DynamicResource JG.text.primary}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource JG.text.tertiary}" />
         </Style>
         <!-- On: inverted, like the primary button (macOS MAC-025). -->
         <Style Selector="^:checked">
           <Setter Property="Background" Value="{DynamicResource JG.text.primary}" />
           <Setter Property="Foreground" Value="{DynamicResource JG.bg.base}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource JG.text.primary}" />
         </Style>
         <Style Selector="^:pressed">
           <Setter Property="Opacity" Value="{x:Static d:JGMetrics.PressedOpacity}" />
         </Style>
         <Style Selector="^:focus-visible /template/ Border#PART_Root">
           <Setter Property="BorderBrush" Value="{DynamicResource JG.accent}" />
-          <Setter Property="BorderThickness" Value="{x:Static d:JGInsets.Outline}" />
         </Style>
       </ControlTheme>
 
-      <!-- The same filters as icons: a square each, quiet until chosen, then raised in primary color. -->
+      <!-- The same filters as icons: a circle each, quiet until chosen, then inverted. -->
       <ControlTheme x:Key="JG.iconToggle" TargetType="ToggleButton">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource JG.text.secondary}" />
         <Setter Property="Width" Value="{x:Static d:JGMetrics.ControlHeightCompact}" />
         <Setter Property="Height" Value="{x:Static d:JGMetrics.ControlHeightCompact}" />
-        <Setter Property="CornerRadius" Value="{StaticResource JG.radius.small}" />
+        <Setter Property="CornerRadius" Value="{StaticResource JG.radius.pill}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
           <ControlTemplate>
@@ -503,7 +536,8 @@
         </Style>
       </ControlTheme>
 
-      <!-- A sidebar row (folder, Trash): selected = bg.raised, hover = bg.raised at half strength. -->
+      <!-- A sidebar row (folder, album, Trash): selected = bg.raised, hover = bg.raised at half strength. 8: an album's
+           20 px cover (radius 4) sits 4 px inside the 28 px row (W-140). -->
       <ControlTheme x:Key="JG.sidebarRow" TargetType="Button">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource JG.text.secondary}" />
@@ -610,6 +644,11 @@
   <Style Selector="TextBox.search:pointerover /template/ Border#PART_BorderElement, TextBox.search:focus /template/ Border#PART_BorderElement">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <!-- Check boxes stay square-ish under the design's larger control radius. -->
+  <Style Selector="CheckBox">
+    <Setter Property="CornerRadius" Value="{x:Static d:JGLayout.Badge}" />
   </Style>
 
   <!-- Mono text in the players' control rows, lined up with the icons beside it. -->

@@ -45,8 +45,13 @@ internal sealed partial class App : Application
         });
         ApplyTheme();
         ApplyAccent();
+        JGTheme.SetMotion(this, Settings.Motion.Enabled);
         settings.Changed += (_, change) =>
         {
+            if (change.Old.ReduceMotion != change.New.ReduceMotion)
+            {
+                JGTheme.SetMotion(this, Settings.Motion.Enabled);
+            }
             if (change.Old.Theme != change.New.Theme)
             {
                 ApplyTheme();
@@ -83,6 +88,9 @@ internal sealed partial class App : Application
             };
         var increasedContrast = theme?.EndsWith("-hc", StringComparison.Ordinal) == true
             || colors?.ContrastPreference == ColorContrastPreference.High;
+        // Every color switches in the same frame: no hover fade trails the rest, and the custom-drawn parts (files,
+        // filmstrip, timeline) draw again at once instead of keeping the old colors until the pointer moves over them.
+        JGBrushTransition.SnapNow();
         RequestedThemeVariant = isBlack ? JGTheme.BlackVariant(increasedContrast) : JGTheme.Variant(isDark, increasedContrast);
         _captionColor = isBlack ? JGColor.BgPanel.BlackValue(increasedContrast) : JGColor.BgPanel.Value(isDark, increasedContrast);
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { } lifetime)
@@ -90,6 +98,22 @@ internal sealed partial class App : Application
             foreach (var window in lifetime.Windows)
             {
                 PaintCaption(window);
+            }
+        }
+        RedrawAll();
+    }
+
+    /// <summary>Every visual of every window draws again (custom-drawn ones read the theme's colors while drawing).</summary>
+    private void RedrawAll()
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { } lifetime)
+        {
+            foreach (var window in lifetime.Windows)
+            {
+                foreach (var visual in window.GetVisualDescendants())
+                {
+                    visual.InvalidateVisual();
+                }
             }
         }
     }
@@ -107,17 +131,9 @@ internal sealed partial class App : Application
     private void ApplyAccent()
     {
         var text = DeveloperOptions.Current.Accent ?? SettingsStore.Current.Settings.AccentColor;
+        JGBrushTransition.SnapNow();
         JGTheme.SetAccent(this, AccentColorText.TryParse(text, out var chosen) ? chosen : null);
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { } lifetime)
-        {
-            foreach (var window in lifetime.Windows)
-            {
-                foreach (var visual in window.GetVisualDescendants())
-                {
-                    visual.InvalidateVisual();
-                }
-            }
-        }
+        RedrawAll();
     }
 
     public override void OnFrameworkInitializationCompleted()
@@ -138,6 +154,7 @@ internal sealed partial class App : Application
         }
         Support.PopupGlass.Install();
         Support.Animate.InstallPopups();
+        Support.OpenPopups.Install();
         Support.SpaceRepeat.Install();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
@@ -146,6 +163,7 @@ internal sealed partial class App : Application
             var paths = AppPaths.For(options);
             Platform.Windows.WindowsThumbnailGenerator.UsesWindowsCache = !options.NoWindowsThumbnailCache;
             JGScrubber.MotionAllowed = () => Settings.Motion.Enabled;
+            JGMotion.Allowed = () => Settings.Motion.Enabled;
             try
             {
                 _services = AppServices.Start(paths, !options.IsEphemeral);
@@ -238,6 +256,9 @@ internal sealed partial class App : Application
     /// The library window. Launched for a media file it is the viewer alone and the library loads only when asked
     /// (D-65); otherwise the library starts (a folder given joins it and shows).
     /// </summary>
+    /// <summary>How long the developer's `--window-size` is kept against a window manager's zones (seconds).</summary>
+    private const double DeveloperSizeSeconds = 8;
+
     private MainWindow OpenMainWindow(IReadOnlyList<string> paths)
     {
         var options = DeveloperOptions.Current;
@@ -250,6 +271,23 @@ internal sealed partial class App : Application
         {
             window.Width = size.Width;
             window.Height = size.Height;
+            // A window manager that puts new windows into zones (PowerToys FancyZones on the developer's PC) resizes it
+            // a second or two after it opens: for the first seconds the size asked for wins, so checks and benchmarks
+            // run at the size they name.
+            var launched = System.Diagnostics.Stopwatch.StartNew();
+            window.Resized += (_, e) =>
+            {
+                if (launched.Elapsed.TotalSeconds < DeveloperSizeSeconds
+                    && (Math.Abs(e.ClientSize.Width - size.Width) > 1 || Math.Abs(e.ClientSize.Height - size.Height) > 1))
+                {
+                    Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                    {
+                        window.WindowState = Avalonia.Controls.WindowState.Normal;
+                        window.Width = size.Width;
+                        window.Height = size.Height;
+                    });
+                }
+            };
         }
         AttachDeveloperChecks(window, model, options);
         _window = window;

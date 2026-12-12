@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using JGlancer.Design;
 
@@ -27,13 +28,30 @@ internal static class SettingsUi
         return block;
     }
 
-    /// <summary>A section header in capitals, then the group's controls.</summary>
-    public static StackPanel Group(string title, params Control[] children)
+    /// <summary>A group in a hairline card: its kicker (numbered on the page), then its controls (W-138).</summary>
+    public static SettingsGroup Group(string title, params Control[] children)
     {
-        var group = new StackPanel { Spacing = JGSpacing.Xs };
-        group.Children.Add(new JGSectionHeader { Label = title });
+        var group = new SettingsGroup(title, boxed: true);
         group.Children.AddRange(children);
         return group;
+    }
+
+    /// <summary>A group without a card, for controls that are cards themselves (the looks).</summary>
+    public static SettingsGroup PlainGroup(string title, params Control[] children)
+    {
+        var group = new SettingsGroup(title, boxed: false);
+        group.Children.AddRange(children);
+        return group;
+    }
+
+    /// <summary>Numbers the groups of a page from 01, in order, the way fakom numbers its sections.</summary>
+    public static void Number(IEnumerable<Control> page)
+    {
+        var number = 0;
+        foreach (var group in page.SelectMany(control => control.GetSelfAndLogicalDescendants().OfType<SettingsGroup>()))
+        {
+            group.Number = ++number;
+        }
     }
 
     /// <summary>A switch with its label on the left.</summary>
@@ -61,35 +79,45 @@ internal static class SettingsUi
         return row;
     }
 
-    /// <summary>A segmented choice (macOS .segmented picker): the options side by side in one track.</summary>
+    /// <summary>
+    /// A segmented choice (macOS .segmented picker): the options side by side in a hairline pill, the chosen one on a
+    /// filled pill that glides to the next choice (W-138).
+    /// </summary>
     public static Control Segmented<T>(string name, IReadOnlyList<(string Label, T Value)> options, T current, Action<T> set)
     {
-        var track = new StackPanel { Orientation = Orientation.Horizontal, Spacing = JGSpacing.Xxs };
-        var buttons = new List<(Button Button, T Value)>();
+        var track = new JGSegmentTrack { Key = name };
+        var index = 0;
         foreach (var (label, value) in options)
         {
-            var button = new Button { Content = label, Classes = { "segment" } };
-            button.Classes.Set("on", EqualityComparer<T>.Default.Equals(value, current));
+            var button = new Button { Content = label, Classes = { "segment", "slides" } };
+            var chosen = EqualityComparer<T>.Default.Equals(value, current);
+            button.Classes.Set("on", chosen);
+            if (chosen)
+            {
+                track.ChosenIndex = index;
+            }
             AutomationProperties.SetName(button, label);
+            var position = index++;
             button.Click += (_, _) =>
             {
-                foreach (var (other, otherValue) in buttons)
+                foreach (var other in track.Choices.Children)
                 {
-                    other.Classes.Set("on", EqualityComparer<T>.Default.Equals(otherValue, value));
+                    other.Classes.Set("on", other == button);
                 }
+                track.ChosenIndex = position;
                 set(value);
             };
-            buttons.Add((button, value));
-            track.Children.Add(button);
+            track.Choices.Children.Add(button);
         }
         var border = new Border
         {
             Child = track,
             Padding = new Thickness(JGSpacing.Xxs / 2),
-            CornerRadius = new CornerRadius(JGMetrics.RadiusMedium),
+            CornerRadius = JGLayout.RadiusSmall,
+            BorderThickness = new Thickness(JGMetrics.OutlineWidth),
             HorizontalAlignment = HorizontalAlignment.Left,
         };
-        border.Bind(Border.BackgroundProperty, border.GetResourceObservable(JGColor.BgPanel.ResourceKey));
+        border.Bind(Border.BorderBrushProperty, border.GetResourceObservable(JGColor.LineStrong.ResourceKey));
         AutomationProperties.SetName(border, name);
         return border;
     }
@@ -109,7 +137,7 @@ internal static class SettingsUi
         {
             Child = content,
             Padding = new Thickness(JGSpacing.M),
-            CornerRadius = new CornerRadius(JGMetrics.RadiusLarge),
+            CornerRadius = JGLayout.RadiusMedium,
             BorderThickness = new Thickness(JGMetrics.OutlineWidth),
         };
         card.Bind(Border.BackgroundProperty, card.GetResourceObservable(JGColor.BgPanel.ResourceKey));
@@ -129,5 +157,39 @@ internal static class SettingsUi
         AutomationProperties.SetName(button, label);
         button.Click += (_, _) => click();
         return button;
+    }
+}
+
+/// <summary>
+/// A Settings group (W-138): its kicker ("01 — LOOK") over its rows, in a hairline card like fakom's. <see cref="Children"/>
+/// are the rows, so a page can add rows after making the group.
+/// </summary>
+internal sealed class SettingsGroup : Border
+{
+    private readonly StackPanel _rows = new() { Spacing = JGSpacing.Xs };
+    private readonly JGSectionHeader _header;
+
+    public SettingsGroup(string title, bool boxed)
+    {
+        _header = new JGSectionHeader { Label = title };
+        Child = new StackPanel { Spacing = JGSpacing.S, Children = { _header, _rows } };
+        if (boxed)
+        {
+            Padding = JGInsets.SettingsCard;
+            CornerRadius = JGLayout.RadiusMedium;
+            BorderThickness = JGInsets.Outline;
+            this.Bind(BackgroundProperty, this.GetResourceObservable(JGColor.BgPanel.ResourceKey));
+            this.Bind(BorderBrushProperty, this.GetResourceObservable(JGColor.LineHair.ResourceKey));
+        }
+    }
+
+    /// <summary>The group's rows.</summary>
+    public Avalonia.Controls.Controls Children => _rows.Children;
+
+    /// <summary>The group's place on its page (see <see cref="SettingsUi.Number"/>).</summary>
+    public int Number
+    {
+        get => _header.Number;
+        set => _header.Number = value;
     }
 }

@@ -20,6 +20,8 @@ internal sealed partial class InfoWindow : Window
     public InfoWindow()
     {
         InitializeComponent();
+        // The name and facts come in as a wave as the window opens (W-138).
+        Opened += (_, _) => Support.Animate.Wave(Rows.Children, JGSpacing.Xs);
         KeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape)

@@ -100,6 +100,8 @@ switch (command)
         return JGlancer.Tools.IconPackGenerator.Run(root, [.. args.Skip(1)]);
     case "audio-export" when OperatingSystem.IsWindows():
         return await AudioExportBench.RunAsync(args[1], args[2], [.. args.Skip(3)]);
+    case "lyrics" when OperatingSystem.IsWindows():
+        return await JGlancer.Tools.LyricsLookup.RunAsync(args.Skip(1));
     case "scan" when OperatingSystem.IsWindows():
         return await Bench.ScanAsync(Path.GetFullPath(args[1]), args.Contains("--metadata"));
     default:

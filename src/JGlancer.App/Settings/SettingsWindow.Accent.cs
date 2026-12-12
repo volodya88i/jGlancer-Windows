@@ -21,7 +21,7 @@ internal sealed partial class SettingsWindow
     private void SetAccent(uint color) =>
         Set(s => s with { AccentColor = color == JGAccent.DefaultColor ? null : AccentColorText.Format(color) });
 
-    private StackPanel AccentColorGroup()
+    private SettingsGroup AccentColorGroup()
     {
         var current = ChosenAccent;
         var swatches = new WrapPanel { Orientation = Orientation.Horizontal };

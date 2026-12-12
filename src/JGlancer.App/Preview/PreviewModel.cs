@@ -215,7 +215,12 @@ internal sealed partial class PreviewModel : IDisposable
         SurfaceMoved?.Invoke(this, EventArgs.Empty);
         if (IsShown != wasShown && !_isSuspended)
         {
-            // Nothing was loaded for a hidden pane (or nothing is shown any more).
+            // Nothing was loaded for a hidden pane (or nothing is shown any more). Closing, the song stops now, not
+            // once the file's row is read again.
+            if (!open)
+            {
+                StopPlayback();
+            }
             Load(_previewedId);
             return;
         }
