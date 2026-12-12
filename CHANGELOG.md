@@ -24,11 +24,6 @@ features or something removed, the patch number with fixes; the version changes 
 - Files selected or cleared with a click fade in and out (the keys still select at once).
 - Fixed: songs and videos stopped, looped or moved on a few tenths of a second before their end, and the playhead
   stopped just short of it.
-- Fixed: with the live backdrop on, every menu and tooltip froze the app for seconds; menus could also flash whole for
-  a frame before fading in.
-- Fixed: changing the theme while a song's text was shown closed the app.
-- Fixed: after a click on a song's line the text and the playhead could jump back for a moment.
-- Fixed: "No text for this song" blinked on every song.
 - Fixed: the pointer and the viewer's controls vanished while a photo's context menu was open.
 - Fixed: after a theme change some colors (the files, hovered buttons) followed only later.
 - Fixed: Quick Preview closed over a hidden preview pane stayed "playing" in Windows' media controls, and a Space right
